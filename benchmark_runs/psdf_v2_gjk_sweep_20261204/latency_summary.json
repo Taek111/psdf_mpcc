@@ -1,0 +1,126 @@
+{
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch_version": "2.4.1",
+  "torch_cpu_threads": 1,
+  "seed": 20261204,
+  "batch_size": 16,
+  "repeats_per_method_and_count": 10,
+  "warmups": 5,
+  "obstacle_geometry": "Nested rectangular grids at 0.22 m spacing",
+  "obstacle_edges": 4,
+  "robot_size_m": [
+    0.15,
+    0.1125
+  ],
+  "scope": "CPU poses to CPU signed distance and xyz-heading gradient; GPU copies included; geometry and capture excluded",
+  "methods": {
+    "gjk_cpu": "GJK/EPA \u00b7 CPU (AABB pruning)",
+    "psdf_v2_cuda": "PSDF v2 \u00b7 GPU eager",
+    "psdf_v2_cuda_graph": "PSDF v2 \u00b7 GPU CUDA Graph"
+  },
+  "dtypes": {
+    "gjk_cpu": "float64",
+    "psdf_v2_cuda": "float32",
+    "psdf_v2_cuda_graph": "float32"
+  },
+  "graph_capture_errors": {},
+  "timings": [
+    {
+      "obstacles": 1,
+      "method": "gjk_cpu",
+      "samples": 10,
+      "mean_ms": 2.0282001000000003,
+      "median_ms": 1.9724,
+      "p95_ms": 2.44158055
+    },
+    {
+      "obstacles": 1,
+      "method": "psdf_v2_cuda",
+      "samples": 10,
+      "mean_ms": 12.2420511,
+      "median_ms": 10.304200999999999,
+      "p95_ms": 20.318851549999994
+    },
+    {
+      "obstacles": 1,
+      "method": "psdf_v2_cuda_graph",
+      "samples": 10,
+      "mean_ms": 0.67425,
+      "median_ms": 0.6618999999999999,
+      "p95_ms": 0.7739849999999999
+    },
+    {
+      "obstacles": 10,
+      "method": "gjk_cpu",
+      "samples": 10,
+      "mean_ms": 3.1163602,
+      "median_ms": 2.9727505,
+      "p95_ms": 3.8724205499999993
+    },
+    {
+      "obstacles": 10,
+      "method": "psdf_v2_cuda",
+      "samples": 10,
+      "mean_ms": 12.909870999999999,
+      "median_ms": 9.174201,
+      "p95_ms": 29.391586999999994
+    },
+    {
+      "obstacles": 10,
+      "method": "psdf_v2_cuda_graph",
+      "samples": 10,
+      "mean_ms": 0.9218700999999999,
+      "median_ms": 0.7222,
+      "p95_ms": 1.6420349999999997
+    },
+    {
+      "obstacles": 100,
+      "method": "gjk_cpu",
+      "samples": 10,
+      "mean_ms": 3.427810199999999,
+      "median_ms": 3.1094504999999995,
+      "p95_ms": 4.857045449999999
+    },
+    {
+      "obstacles": 100,
+      "method": "psdf_v2_cuda",
+      "samples": 10,
+      "mean_ms": 11.841311,
+      "median_ms": 9.4355005,
+      "p95_ms": 23.422887099999976
+    },
+    {
+      "obstacles": 100,
+      "method": "psdf_v2_cuda_graph",
+      "samples": 10,
+      "mean_ms": 1.2249700999999997,
+      "median_ms": 1.1843499999999998,
+      "p95_ms": 1.4867799999999995
+    },
+    {
+      "obstacles": 1000,
+      "method": "gjk_cpu",
+      "samples": 10,
+      "mean_ms": 4.0137602999999995,
+      "median_ms": 3.83215,
+      "p95_ms": 4.959595449999998
+    },
+    {
+      "obstacles": 1000,
+      "method": "psdf_v2_cuda",
+      "samples": 10,
+      "mean_ms": 9.8730408,
+      "median_ms": 9.7032005,
+      "p95_ms": 10.566120999999999
+    },
+    {
+      "obstacles": 1000,
+      "method": "psdf_v2_cuda_graph",
+      "samples": 10,
+      "mean_ms": 5.534800499999999,
+      "median_ms": 5.462001,
+      "p95_ms": 5.93656545
+    }
+  ]
+}

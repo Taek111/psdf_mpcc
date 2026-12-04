@@ -1,0 +1,69 @@
+{
+  "device": "NVIDIA GeForce RTX 3060",
+  "torch": "2.4.1",
+  "width_m": 0.1125,
+  "active_obstacles": 17,
+  "max_edges": 100,
+  "horizon_poses": 16,
+  "timed_calls_per_method": 56,
+  "timing_scope": "CPU poses to CPU Taylor parameters including transfers, no acados",
+  "parameter_validation": {
+    "random_center_outside": {
+      "samples": 89,
+      "distance_max_error_m": 0.0,
+      "distance_error_above_10um": 0,
+      "gradient_max_abs_component_error": 4.962891762261279e-05,
+      "gradient_component_error_above_0_001": 0
+    },
+    "random_center_inside": {
+      "samples": 167,
+      "distance_max_error_m": 0.18742680549621582,
+      "distance_error_above_10um": 166,
+      "gradient_max_abs_component_error": 2.000000238418579,
+      "gradient_component_error_above_0_001": 159
+    },
+    "aligned_corridor": {
+      "samples": 16,
+      "distance_max_error_m": 0.0,
+      "distance_error_above_10um": 0,
+      "gradient_max_abs_component_error": 1.0,
+      "gradient_component_error_above_0_001": 2
+    },
+    "legacy_cuda_graph_vs_eager": {
+      "samples": 272,
+      "distance_max_error_m": 0.0,
+      "distance_error_above_10um": 0,
+      "gradient_max_abs_component_error": 0.0,
+      "gradient_component_error_above_0_001": 0
+    },
+    "analytic_cuda_graph_vs_eager": {
+      "samples": 272,
+      "distance_max_error_m": 0.0,
+      "distance_error_above_10um": 0,
+      "gradient_max_abs_component_error": 0.0,
+      "gradient_component_error_above_0_001": 0
+    }
+  },
+  "steady": {
+    "legacy_get_params": {
+      "mean_ms": 28.26626712489347,
+      "p50_ms": 25.872152000374626,
+      "p95_ms": 40.42335399935837
+    },
+    "legacy_cuda_graph": {
+      "mean_ms": 4.714204160531414,
+      "p50_ms": 4.645100500056287,
+      "p95_ms": 5.81810099993163
+    },
+    "analytic_get_params": {
+      "mean_ms": 12.137324374829664,
+      "p50_ms": 11.23410099899047,
+      "p95_ms": 18.819101999724808
+    },
+    "analytic_cuda_graph": {
+      "mean_ms": 2.0075912500163082,
+      "p50_ms": 1.7509499994048383,
+      "p95_ms": 2.956950748739473
+    }
+  }
+}

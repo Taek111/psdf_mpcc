@@ -1,0 +1,24 @@
+{
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.31",
+  "python": "3.10.13",
+  "casadi": "3.7.0",
+  "numpy": "2.2.5",
+  "torch": "2.4.1",
+  "psdf_device": "NVIDIA GeForce RTX 3060",
+  "cuda": "12.4",
+  "gjk_device": "CPU",
+  "torch_threads": 1,
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MPLBACKEND": "Agg"
+  },
+  "timing_scope": {
+    "trial_wall_s": "run_single_test including setup/codegen, navigation, and cleanup",
+    "initial_setup_s": "first optimizer.setup including acados codegen",
+    "solve_nlp_s": "entire solve_nlp including distance parameters and acados",
+    "query_s": "get_params over N+1 poses, including packing and device transfers",
+    "acados_s": "acados solver.solve"
+  }
+}

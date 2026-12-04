@@ -1,0 +1,68 @@
+{
+  "obstacles": 17,
+  "edges_per_obstacle": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "horizon_poses": 16,
+  "footprint_width_m": 0.127,
+  "input_pose": [
+    0.07504423205146755,
+    0.7791891038066424,
+    -1.56370243538281
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch": "2.4.1",
+  "cuda_first_tensor_ms": 427.93890200118767,
+  "cases": {
+    "cuda_E100": {
+      "eager": {
+        "mean_ms": 25.07372608019068,
+        "p50_ms": 22.966550500314042,
+        "p95_ms": 38.50610000090455
+      },
+      "cuda_graph": {
+        "mean_ms": 4.7746619600002305,
+        "p50_ms": 4.935450000630226,
+        "p95_ms": 5.657684999459889
+      },
+      "trace": {
+        "gpu_events": 396,
+        "gpu_event_total_ms": 3.91313200000003,
+        "cuda_launch_kernel_calls": 367
+      }
+    },
+    "cuda_E4": {
+      "eager": {
+        "mean_ms": 31.585335659910925,
+        "p50_ms": 29.98089950051508,
+        "p95_ms": 42.146909999701165
+      },
+      "cuda_graph": {
+        "mean_ms": 1.294197979987075,
+        "p50_ms": 0.9512999995422433,
+        "p95_ms": 2.6825700001609216
+      },
+      "trace": {
+        "gpu_events": 396,
+        "gpu_event_total_ms": 0.7546180000000177,
+        "cuda_launch_kernel_calls": 367
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "denominator": "All 50 completed trials in each B DoN/method group, 1800 rows total.",
+  "numerator": "Failure ending in repeated stage-0 guard, with distinct nearest geometric hazard A->B, clearance to A increasing >0.1 mm and to B decreasing >0.1 mm on immediately preceding applied-input interval (direct); secondary window = last 1.0 s.",
+  "exclusions": "No simulations/solver calls. Successful trajectories are not scanned for benign switches, and their failure-associated indicators are false by definition; these are not total switch incidence rates.",
+  "feature_scope": "13 interior polygons, four signed boundaries; wall duplicates removed. Not optimizer feature identity. Ignores within-obstacle switches.",
+  "stopped_state": "The first safe_stop_stage0 is indexed against the pre-control pose. The triggering input belongs to previous interval.",
+  "descriptive_only": "Post-hoc signature and threshold, not causal classification. SF and MF are current implementations with other formulation differences.",
+  "threshold_sensitivity": "Primary diagnostic threshold 0.1 mm; direct-transfer count sensitivity at 0.05/0.1/0.2 mm saved separately."
+}

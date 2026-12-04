@@ -1,0 +1,132 @@
+{
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "batch": 16,
+  "prior_inputs": "Original grid prefix and pose batches; new obstacles extend the grid outward",
+  "gpu_wall_scope": "CPU pose upload, distance+gradient, CPU output; capture and geometry excluded",
+  "cuda_stream_span_scope": "GPU-resident inputs; CUDA events can include stream idle between kernels",
+  "pair_queries_aabb": {
+    "10": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "17": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ]
+  },
+  "timings": [
+    {
+      "obstacles": 10,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 8.1831,
+      "p95_ms": 13.723080949999998
+    },
+    {
+      "obstacles": 10,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 0.68635,
+      "p95_ms": 0.79133
+    },
+    {
+      "obstacles": 10,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 8.122176170349121,
+      "p95_ms": 8.809304141998291
+    },
+    {
+      "obstacles": 10,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 0.5677280128002167,
+      "p95_ms": 0.6024671763181689
+    },
+    {
+      "obstacles": 10,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 2.6161,
+      "p95_ms": 3.5838550000000073
+    },
+    {
+      "obstacles": 10,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 6.600701,
+      "p95_ms": 6.8612501
+    },
+    {
+      "obstacles": 17,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 7.8982,
+      "p95_ms": 9.59940999999997
+    },
+    {
+      "obstacles": 17,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 0.72085,
+      "p95_ms": 1.088324999999999
+    },
+    {
+      "obstacles": 17,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 7.8856799602508545,
+      "p95_ms": 8.487106847763062
+    },
+    {
+      "obstacles": 17,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 0.6012160181999207,
+      "p95_ms": 0.6140655905008316
+    },
+    {
+      "obstacles": 17,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 2.63055,
+      "p95_ms": 3.38295095
+    },
+    {
+      "obstacles": 17,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 9.3837,
+      "p95_ms": 10.3974609
+    }
+  ]
+}

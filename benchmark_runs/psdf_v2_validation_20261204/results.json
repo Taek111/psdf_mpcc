@@ -1,0 +1,587 @@
+{
+  "torch": "2.4.1",
+  "validation": [
+    {
+      "case": "Separated and rotated",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        2.220446049250313e-16,
+        2.3592239273284576e-16,
+        1.942890293094024e-16
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Partial overlap",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        3.3306690738754696e-16,
+        2.0816681711721685e-17,
+        1.1102230246251565e-16
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Center inside obstacle",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        3.3306690738754696e-16,
+        2.220446049250313e-16,
+        1.734723475976807e-16
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Contact and SAT tolerance",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 7,
+      "passing_poses": 7,
+      "bitwise_equal_distances": 7,
+      "max_abs_error": [
+        0.0,
+        1.1102230246251565e-16,
+        2.649366476500178e-19,
+        2.7755575615628914e-17
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Equal-distance walls",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 49,
+      "passing_poses": 49,
+      "bitwise_equal_distances": 49,
+      "max_abs_error": [
+        0.0,
+        1.1102230246251565e-16,
+        4.884980529244497e-24,
+        2.7755575615628914e-17
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Nested feature ties",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 3,
+      "passing_poses": 3,
+      "bitwise_equal_distances": 3,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        7.350605914849388e-26,
+        6.907821484582133e-19
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Mixed polygons and padding",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 64,
+      "passing_poses": 64,
+      "bitwise_equal_distances": 64,
+      "max_abs_error": [
+        0.0,
+        2.220446049250313e-16,
+        1.249000902703301e-16,
+        1.5265566588595902e-16
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Maze with 100 edge slots",
+      "device": "cpu",
+      "dtype": "float64",
+      "poses": 96,
+      "passing_poses": 96,
+      "bitwise_equal_distances": 96,
+      "max_abs_error": [
+        0.0,
+        2.220446049250313e-16,
+        2.220446049250313e-16,
+        2.498001805406602e-16
+      ],
+      "atol": [
+        1e-11,
+        2e-08,
+        2e-08,
+        2e-08
+      ],
+      "rtol": 1e-08
+    },
+    {
+      "case": "Separated and rotated",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.043081283569336e-07,
+        1.4156103134155273e-07
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Partial overlap",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.4901161193847656e-08,
+        3.3527612686157227e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Center inside obstacle",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.1920928955078125e-07,
+        8.195638656616211e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Contact and SAT tolerance",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 7,
+      "passing_poses": 7,
+      "bitwise_equal_distances": 7,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Equal-distance walls",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 49,
+      "passing_poses": 49,
+      "bitwise_equal_distances": 49,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        2.9802322387695312e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Nested feature ties",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 3,
+      "passing_poses": 3,
+      "bitwise_equal_distances": 3,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        3.725290298461914e-09
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Mixed polygons and padding",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 64,
+      "passing_poses": 64,
+      "bitwise_equal_distances": 64,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.1920928955078125e-07,
+        7.916241884231567e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Maze with 100 edge slots",
+      "device": "cpu",
+      "dtype": "float32",
+      "poses": 96,
+      "passing_poses": 96,
+      "bitwise_equal_distances": 96,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.1920928955078125e-07,
+        1.434236764907837e-07
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Separated and rotated",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.043081283569336e-07,
+        1.1175870895385742e-07
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Partial overlap",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.4901161193847656e-08,
+        3.725290298461914e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Center inside obstacle",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 48,
+      "passing_poses": 48,
+      "bitwise_equal_distances": 48,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.1920928955078125e-07,
+        8.195638656616211e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Contact and SAT tolerance",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 7,
+      "passing_poses": 7,
+      "bitwise_equal_distances": 7,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Equal-distance walls",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 49,
+      "passing_poses": 49,
+      "bitwise_equal_distances": 49,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        2.9802322387695312e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Nested feature ties",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 3,
+      "passing_poses": 3,
+      "bitwise_equal_distances": 3,
+      "max_abs_error": [
+        0.0,
+        0.0,
+        0.0,
+        3.725290298461914e-09
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Mixed polygons and padding",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 64,
+      "passing_poses": 64,
+      "bitwise_equal_distances": 64,
+      "max_abs_error": [
+        0.0,
+        1.7881393432617188e-07,
+        1.1920928955078125e-07,
+        9.173527359962463e-08
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    },
+    {
+      "case": "Maze with 100 edge slots",
+      "device": "cuda",
+      "dtype": "float32",
+      "poses": 96,
+      "passing_poses": 96,
+      "bitwise_equal_distances": 96,
+      "max_abs_error": [
+        0.0,
+        1.1920928955078125e-07,
+        1.1920928955078125e-07,
+        1.3783574104309082e-07
+      ],
+      "atol": [
+        5e-07,
+        2e-05,
+        2e-05,
+        2e-05
+      ],
+      "rtol": 2e-05
+    }
+  ],
+  "timing": [
+    {
+      "edge_slots": 4,
+      "calls_per_method": 56,
+      "equivalence_max_abs_error": {
+        "Legacy graph": 0.0,
+        "V2 graph": 0.0
+      },
+      "latency_ms": {
+        "Legacy eager": {
+          "mean": 20.651576142946787,
+          "median": 18.756449499051087,
+          "p95": 31.149824001659
+        },
+        "Legacy graph": {
+          "mean": 1.0368928213730604,
+          "median": 0.8783499997662148,
+          "p95": 1.7903999996633502
+        },
+        "V2 eager": {
+          "mean": 11.774246000186395,
+          "median": 9.33384950076288,
+          "p95": 34.23934900001768
+        },
+        "V2 graph": {
+          "mean": 0.8318142858375462,
+          "median": 0.751599998693564,
+          "p95": 1.3075999995635357
+        }
+      }
+    },
+    {
+      "edge_slots": 100,
+      "calls_per_method": 56,
+      "equivalence_max_abs_error": {
+        "Legacy graph": 0.0,
+        "V2 graph": 0.0
+      },
+      "latency_ms": {
+        "Legacy eager": {
+          "mean": 19.97487855383692,
+          "median": 17.794600000343053,
+          "p95": 32.86922499864886
+        },
+        "Legacy graph": {
+          "mean": 3.9833910533551324,
+          "median": 3.7896999983786372,
+          "p95": 4.955825002070924
+        },
+        "V2 eager": {
+          "mean": 11.634739267979707,
+          "median": 9.27965000119002,
+          "p95": 24.858199999471253
+        },
+        "V2 graph": {
+          "mean": 2.4027089284572867,
+          "median": 2.22724999912316,
+          "p95": 3.296375000900298
+        }
+      }
+    }
+  ],
+  "nested_tie_child_counts": [
+    1,
+    2
+  ],
+  "nested_tie_test_weights": [
+    [
+      0.25,
+      0.25
+    ],
+    [
+      0.5,
+      0.0
+    ]
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "status": "pass"
+}

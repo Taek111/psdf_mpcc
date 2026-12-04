@@ -1,0 +1,131 @@
+{
+  "obstacles": 17,
+  "edges_per_obstacle": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "horizon_poses": 16,
+  "footprint_width_m": 0.127,
+  "input_pose": [
+    0.07504423205146755,
+    0.7791891038066424,
+    -1.56370243538281
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch": "2.4.1",
+  "cuda_first_tensor_ms": 444.52929200087965,
+  "cases": {
+    "cuda_E100": {
+      "first_symbolic_setup_ms": 279.31089400044584,
+      "first_query_ms": {
+        "elapsed_ms": 1703.9500690007117,
+        "torch_dynamo_before": false,
+        "torch_dynamo_after": true
+      },
+      "steady": {
+        "forward_only": {
+          "mean_ms": 5.9461858999566175,
+          "p50_ms": 5.783950000477489,
+          "p95_ms": 7.42664999961562
+        },
+        "value_and_jacobian_on_device": {
+          "mean_ms": 28.941283499916608,
+          "p50_ms": 29.070899500766245,
+          "p95_ms": 40.41979900048318
+        },
+        "get_params": {
+          "mean_ms": 28.30222757995216,
+          "p50_ms": 26.164299499214394,
+          "p95_ms": 39.637908999702624
+        }
+      }
+    },
+    "cuda_E4": {
+      "first_symbolic_setup_ms": 11.1125000003085,
+      "first_query_ms": {
+        "elapsed_ms": 29.998099000295042,
+        "max_parameter_delta": 0.0
+      },
+      "steady": {
+        "forward_only": {
+          "mean_ms": 6.953715900162933,
+          "p50_ms": 6.314500000371481,
+          "p95_ms": 10.604749550475384
+        },
+        "value_and_jacobian_on_device": {
+          "mean_ms": 28.788443579978775,
+          "p50_ms": 26.084649500262458,
+          "p95_ms": 44.435803999931515
+        },
+        "get_params": {
+          "mean_ms": 26.04528361993289,
+          "p50_ms": 25.380199999744946,
+          "p95_ms": 34.59548954933779
+        }
+      }
+    },
+    "cpu_E100": {
+      "first_symbolic_setup_ms": 10.580099999060621,
+      "first_query_ms": {
+        "elapsed_ms": 353.1219950000377,
+        "max_parameter_delta": 1.4954082416807069e-10
+      },
+      "steady": {
+        "forward_only": {
+          "mean_ms": 96.24405036003736,
+          "p50_ms": 95.44165049919684,
+          "p95_ms": 107.76834554962988
+        },
+        "value_and_jacobian_on_device": {
+          "mean_ms": 265.0003147399548,
+          "p50_ms": 247.98630100031005,
+          "p95_ms": 386.11161699900543
+        },
+        "get_params": {
+          "mean_ms": 234.01289354005712,
+          "p50_ms": 230.56573850044515,
+          "p95_ms": 275.67635399909705
+        }
+      }
+    },
+    "cpu_E4": {
+      "first_symbolic_setup_ms": 3.4742000007099705,
+      "first_query_ms": {
+        "elapsed_ms": 19.390999999814085,
+        "max_parameter_delta": 1.4954082416807069e-10
+      },
+      "steady": {
+        "forward_only": {
+          "mean_ms": 3.851687979986309,
+          "p50_ms": 3.7443499995788443,
+          "p95_ms": 5.5355994501042005
+        },
+        "value_and_jacobian_on_device": {
+          "mean_ms": 15.43263592000585,
+          "p50_ms": 15.439449500263436,
+          "p95_ms": 18.962615000236838
+        },
+        "get_params": {
+          "mean_ms": 13.325123939903278,
+          "p50_ms": 13.001149999581685,
+          "p95_ms": 16.01425000026211
+        }
+      }
+    }
+  }
+}

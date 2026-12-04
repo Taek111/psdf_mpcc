@@ -1,0 +1,388 @@
+{
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "batch": 16,
+  "prior_inputs": "Original grid prefix and pose batches; new obstacles extend the grid outward",
+  "gpu_wall_scope": "CPU pose upload, distance+gradient, CPU output; capture and geometry excluded",
+  "cuda_stream_span_scope": "GPU-resident inputs; CUDA events can include stream idle between kernels",
+  "pair_queries_aabb": {
+    "10": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "100": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "1000": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "2000": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "4000": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ],
+    "8000": [
+      35,
+      25,
+      28,
+      26,
+      31,
+      28,
+      24,
+      24,
+      22,
+      27
+    ]
+  },
+  "timings": [
+    {
+      "obstacles": 10,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 8.866150000000001,
+      "p95_ms": 24.547415949999998
+    },
+    {
+      "obstacles": 10,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 0.70905,
+      "p95_ms": 1.2021549999999996
+    },
+    {
+      "obstacles": 10,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 8.468815803527832,
+      "p95_ms": 12.376881599426278
+    },
+    {
+      "obstacles": 10,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 0.5724160075187683,
+      "p95_ms": 1.3081279754638673
+    },
+    {
+      "obstacles": 10,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 2.6569000000000003,
+      "p95_ms": 4.5201200000000075
+    },
+    {
+      "obstacles": 10,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 6.5814,
+      "p95_ms": 6.84213
+    },
+    {
+      "obstacles": 100,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 8.359300000000001,
+      "p95_ms": 19.95281
+    },
+    {
+      "obstacles": 100,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 1.095,
+      "p95_ms": 1.6342599999999998
+    },
+    {
+      "obstacles": 100,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 8.957344055175781,
+      "p95_ms": 12.771505546569825
+    },
+    {
+      "obstacles": 100,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 0.9690240025520325,
+      "p95_ms": 1.3436415791511536
+    },
+    {
+      "obstacles": 100,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 2.6187500000000004,
+      "p95_ms": 3.0884600000000004
+    },
+    {
+      "obstacles": 100,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 40.8308,
+      "p95_ms": 41.3861
+    },
+    {
+      "obstacles": 1000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 9.495000000000001,
+      "p95_ms": 11.933299999999988
+    },
+    {
+      "obstacles": 1000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 5.5462005,
+      "p95_ms": 6.87166
+    },
+    {
+      "obstacles": 1000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 9.259888172149658,
+      "p95_ms": 11.059200429916382
+    },
+    {
+      "obstacles": 1000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 5.204991817474365,
+      "p95_ms": 6.512281799316407
+    },
+    {
+      "obstacles": 1000,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 3.3840000000000003,
+      "p95_ms": 4.357215000000001
+    },
+    {
+      "obstacles": 1000,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 8,
+      "median_ms": 360.79015100000004,
+      "p95_ms": 402.98839599999997
+    },
+    {
+      "obstacles": 1000,
+      "scope": "gpu_wall_after_exhaustive_cpu",
+      "method": "gpu_eager",
+      "n": 4,
+      "median_ms": 14.1965,
+      "p95_ms": 22.023315
+    },
+    {
+      "obstacles": 1000,
+      "scope": "gpu_wall_after_exhaustive_cpu",
+      "method": "gpu_graph",
+      "n": 4,
+      "median_ms": 13.324650000000002,
+      "p95_ms": 25.537815
+    },
+    {
+      "obstacles": 2000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 13.1721,
+      "p95_ms": 17.798749999999977
+    },
+    {
+      "obstacles": 2000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 11.3103,
+      "p95_ms": 12.146164999999998
+    },
+    {
+      "obstacles": 2000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 13.276512145996094,
+      "p95_ms": 13.89523024559021
+    },
+    {
+      "obstacles": 2000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 11.061247825622559,
+      "p95_ms": 11.914868879318238
+    },
+    {
+      "obstacles": 2000,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 4.14955,
+      "p95_ms": 4.713825
+    },
+    {
+      "obstacles": 2000,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 688.829983,
+      "p95_ms": 697.615423
+    },
+    {
+      "obstacles": 4000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 23.678299000000003,
+      "p95_ms": 24.746774000000002
+    },
+    {
+      "obstacles": 4000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 22.313499,
+      "p95_ms": 23.290579949999998
+    },
+    {
+      "obstacles": 4000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 23.27622413635254,
+      "p95_ms": 25.776534271240244
+    },
+    {
+      "obstacles": 4000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 21.94369602203369,
+      "p95_ms": 23.24899778366089
+    },
+    {
+      "obstacles": 4000,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 8.06415,
+      "p95_ms": 10.141015000000001
+    },
+    {
+      "obstacles": 4000,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 1526.571793,
+      "p95_ms": 1560.3272605
+    },
+    {
+      "obstacles": 8000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_eager",
+      "n": 40,
+      "median_ms": 45.254400000000004,
+      "p95_ms": 46.39709
+    },
+    {
+      "obstacles": 8000,
+      "scope": "gpu_only_wall",
+      "method": "gpu_graph",
+      "n": 40,
+      "median_ms": 43.6650995,
+      "p95_ms": 44.87317495
+    },
+    {
+      "obstacles": 8000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_eager",
+      "n": 20,
+      "median_ms": 44.10745620727539,
+      "p95_ms": 45.12390060424805
+    },
+    {
+      "obstacles": 8000,
+      "scope": "input_resident_cuda_stream_span",
+      "method": "gpu_graph",
+      "n": 20,
+      "median_ms": 43.09657669067383,
+      "p95_ms": 44.36702537536621
+    },
+    {
+      "obstacles": 8000,
+      "scope": "cpu_wall",
+      "method": "gjk_aabb",
+      "n": 20,
+      "median_ms": 9.2396,
+      "p95_ms": 10.322845050000002
+    },
+    {
+      "obstacles": 8000,
+      "scope": "cpu_wall",
+      "method": "gjk_exhaustive",
+      "n": 3,
+      "median_ms": 2780.560933,
+      "p95_ms": 2847.3318835
+    }
+  ]
+}

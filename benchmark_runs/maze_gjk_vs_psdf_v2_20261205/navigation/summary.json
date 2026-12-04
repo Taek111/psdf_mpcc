@@ -1,0 +1,202 @@
+{
+  "paired_initial_poses": {
+    "0": [
+      0.07751460442186786,
+      0.7923579027341738,
+      -1.5387751942727323
+    ],
+    "1": [
+      0.08191168384129571,
+      0.8114323628700231,
+      -1.5542744729857272
+    ],
+    "2": [
+      0.07878106763587066,
+      0.784545031170385,
+      -1.5914495039644911
+    ]
+  },
+  "modes": {
+    "gjk_cpu": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "statuses": [
+        "success",
+        "success",
+        "success"
+      ],
+      "simulation_s": [
+        18.39999999999999,
+        18.499999999999993,
+        18.29999999999999
+      ],
+      "trial_wall_s": [
+        2.479709422994347,
+        2.2947592150012497,
+        2.4996127959966543
+      ],
+      "trial_wall_summary_s": {
+        "mean": 2.42469381133075,
+        "median": 2.479709422994347,
+        "p95": 2.4976224586964237
+      },
+      "initial_setup_s": [
+        1.4798546919992077,
+        1.307193371001631,
+        1.4982224970008247
+      ],
+      "successful_steps": 552,
+      "first_query_ms": [
+        2.59180099965306,
+        1.5302999963751063,
+        1.5093999973032624
+      ],
+      "query_ms": {
+        "mean": 1.785693244567918,
+        "median": 1.7321000013907906,
+        "p95": 2.2379755497240694
+      },
+      "solve_nlp_ms": {
+        "mean": 2.4327933297963287,
+        "median": 2.3601000029884744,
+        "p95": 3.0675960028020195
+      },
+      "acados_ms": {
+        "mean": 0.3287761452499409,
+        "median": 0.31474999559577554,
+        "p95": 0.4528555458819025
+      },
+      "obstacle_counts": [
+        {
+          "mode": "gjk_cpu",
+          "seed": 0,
+          "active_obstacles": [
+            17
+          ]
+        },
+        {
+          "mode": "gjk_cpu",
+          "seed": 1,
+          "active_obstacles": [
+            17
+          ]
+        },
+        {
+          "mode": "gjk_cpu",
+          "seed": 2,
+          "active_obstacles": [
+            17
+          ]
+        }
+      ]
+    },
+    "v2_cuda_graph": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "statuses": [
+        "success",
+        "success",
+        "success"
+      ],
+      "simulation_s": [
+        18.39999999999999,
+        18.499999999999993,
+        18.29999999999999
+      ],
+      "trial_wall_s": [
+        4.5914757840000675,
+        3.8221202279964928,
+        3.9153739789981046
+      ],
+      "trial_wall_summary_s": {
+        "mean": 4.109656663664889,
+        "median": 3.9153739789981046,
+        "p95": 4.523865603499871
+      },
+      "initial_setup_s": [
+        1.9440788850042736,
+        1.344104645002517,
+        1.3621382460041787
+      ],
+      "successful_steps": 552,
+      "first_query_ms": [
+        507.10146500205155,
+        102.62150400376413,
+        107.08120399795007
+      ],
+      "query_ms": {
+        "mean": 5.565105025171774,
+        "median": 3.9565999977639876,
+        "p95": 6.678224999268422
+      },
+      "solve_nlp_ms": {
+        "mean": 6.299401791838518,
+        "median": 4.739800002425909,
+        "p95": 7.4353254520246965
+      },
+      "acados_ms": {
+        "mean": 0.34975490763062606,
+        "median": 0.3361000053700991,
+        "p95": 0.46338500033016305
+      },
+      "graph_runs": [
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 0,
+          "queries": 184,
+          "captures": 1,
+          "replays": 184
+        },
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 1,
+          "queries": 185,
+          "captures": 1,
+          "replays": 185
+        },
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 2,
+          "queries": 183,
+          "captures": 1,
+          "replays": 183
+        }
+      ],
+      "obstacle_counts": [
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 0,
+          "active_obstacles": [
+            17
+          ],
+          "psdf_clusters": 20,
+          "psdf_edges_per_cluster": 100
+        },
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 1,
+          "active_obstacles": [
+            17
+          ],
+          "psdf_clusters": 20,
+          "psdf_edges_per_cluster": 100
+        },
+        {
+          "mode": "v2_cuda_graph",
+          "seed": 2,
+          "active_obstacles": [
+            17
+          ],
+          "psdf_clusters": 20,
+          "psdf_edges_per_cluster": 100
+        }
+      ]
+    }
+  }
+}

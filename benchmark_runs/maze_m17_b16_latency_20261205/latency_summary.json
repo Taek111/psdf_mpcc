@@ -1,0 +1,82 @@
+{
+  "scenario": "maze",
+  "seed": 0,
+  "length_m": 0.15,
+  "width_m": 0.1125,
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch": "2.4.1",
+  "cpu_threads": 1,
+  "obstacles": 17,
+  "batch": 16,
+  "distinct_horizons": 184,
+  "rounds": 2,
+  "warmups_per_block": 16,
+  "pose_source": "benchmark_runs/maze_gjk_vs_psdf_v2_20261205/query/poses.npz",
+  "scope": "NumPy (16,3) to NumPy (16,7). Setup, capture and acados excluded.",
+  "gjk_pair_calls_per_batch": 272,
+  "epa_calls_in_separate_count_pass": 291,
+  "host_to_host_ms": {
+    "psdf_v2_cuda_graph_K20_E100": {
+      "samples": 368,
+      "median": 3.016,
+      "p95": 4.230294999999999
+    },
+    "psdf_v2_cuda_graph_K17_E4": {
+      "samples": 368,
+      "median": 1.3140999999999998,
+      "p95": 3.9025599999999976
+    },
+    "gjk_epa_cpu_exhaustive": {
+      "samples": 368,
+      "median": 11.0214,
+      "p95": 14.959554349999994
+    }
+  },
+  "phase_ms_separate_pass": {
+    "psdf_v2_cuda_graph_K20_E100": {
+      "python_input_and_upload_ms": {
+        "samples": 184,
+        "median": 0.14279999999999998,
+        "p95": 0.2950799999999999
+      },
+      "wrapper_submit_ms": {
+        "samples": 184,
+        "median": 0.2026,
+        "p95": 1.08422
+      },
+      "validation_pack_download_and_wait_ms": {
+        "samples": 184,
+        "median": 2.769,
+        "p95": 7.660424999999993
+      },
+      "resident_replay_ms": {
+        "samples": 184,
+        "median": 2.3503520488739014,
+        "p95": 6.178327918052673
+      }
+    },
+    "psdf_v2_cuda_graph_K17_E4": {
+      "python_input_and_upload_ms": {
+        "samples": 184,
+        "median": 0.133,
+        "p95": 0.22209999999999996
+      },
+      "wrapper_submit_ms": {
+        "samples": 184,
+        "median": 0.19665,
+        "p95": 0.313285
+      },
+      "validation_pack_download_and_wait_ms": {
+        "samples": 184,
+        "median": 0.92475,
+        "p95": 1.495275
+      },
+      "resident_replay_ms": {
+        "samples": 184,
+        "median": 0.5972640216350555,
+        "p95": 1.094016045331954
+      }
+    }
+  }
+}

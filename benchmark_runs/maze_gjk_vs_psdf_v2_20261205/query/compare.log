@@ -1,0 +1,44 @@
+/home/taek111/projects/psdf_mpcc/models/geometry_utils.py:246: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /opt/conda/conda-bld/pytorch_1724789122112/work/torch/csrc/utils/tensor_new.cpp:278.)
+  edgesA = torch.tensor(edgesA, dtype=torch.float32)
+Measured B=1 with one reused CUDA Graph
+Measured B=16 with one reused CUDA Graph
+{
+  "1": {
+    "gjk_cpu": {
+      "samples": 736,
+      "mean_ms": 0.1388080176630435,
+      "median_ms": 0.1273,
+      "p95_ms": 0.234525
+    },
+    "v2_cuda_graph": {
+      "samples": 736,
+      "mean_ms": 1.5100007024456523,
+      "median_ms": 1.33045,
+      "p95_ms": 2.7630749999999997
+    },
+    "gjk_narrow_phase_per_pose": {
+      "min": 1,
+      "mean": 1.2445652173913044,
+      "max": 2
+    }
+  },
+  "16": {
+    "gjk_cpu": {
+      "samples": 736,
+      "mean_ms": 1.6901637500000002,
+      "median_ms": 1.6348,
+      "p95_ms": 2.2565
+    },
+    "v2_cuda_graph": {
+      "samples": 736,
+      "mean_ms": 3.3198474714673916,
+      "median_ms": 3.0763,
+      "p95_ms": 4.649800000000001
+    },
+    "gjk_narrow_phase_per_pose": {
+      "min": 1,
+      "mean": 1.223845108695652,
+      "max": 2
+    }
+  }
+}

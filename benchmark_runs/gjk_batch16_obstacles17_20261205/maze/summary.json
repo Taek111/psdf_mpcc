@@ -1,0 +1,72 @@
+{
+  "timing_scope": "NumPy poses to NumPy (B,7) collision linearization parameters, including transfers; scene setup, warmups, capture, and acados excluded",
+  "pose_source": "benchmark_runs/maze_gjk_vs_psdf_v2_20261205/query/poses.npz",
+  "seed": 0,
+  "distinct_horizon_batches": 184,
+  "rounds": 4,
+  "rectangle_m": {
+    "length": 0.15,
+    "width": 0.1125
+  },
+  "obstacles": 17,
+  "map_obstacles": 17,
+  "psdf_padding": {
+    "clusters": 20,
+    "edges_per_cluster": 100
+  },
+  "numeric_precision": {
+    "gjk_cpu": "float64",
+    "v2_cuda_graph": "float32"
+  },
+  "graph": "one captured graph reused per batch size; B=1 explicitly captured",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.31",
+  "numpy": "2.2.5",
+  "torch": "2.4.1",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch_threads": 1,
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "results": {
+    "1": {
+      "gjk_cpu": {
+        "samples": 736,
+        "mean_ms": 0.1388161725543478,
+        "median_ms": 0.11674999999999999,
+        "p95_ms": 0.25334999999999996
+      },
+      "v2_cuda_graph": {
+        "samples": 736,
+        "mean_ms": 1.1911695951086956,
+        "median_ms": 1.1612,
+        "p95_ms": 1.4101249999999999
+      },
+      "gjk_narrow_phase_per_pose": {
+        "min": 1,
+        "mean": 1.2445652173913044,
+        "max": 2
+      }
+    },
+    "16": {
+      "gjk_cpu": {
+        "samples": 736,
+        "mean_ms": 1.66360071875,
+        "median_ms": 1.62975,
+        "p95_ms": 2.0225750000000002
+      },
+      "v2_cuda_graph": {
+        "samples": 736,
+        "mean_ms": 3.088355645380435,
+        "median_ms": 2.9549,
+        "p95_ms": 3.786775
+      },
+      "gjk_narrow_phase_per_pose": {
+        "min": 1,
+        "mean": 1.223845108695652,
+        "max": 2
+      }
+    }
+  }
+}

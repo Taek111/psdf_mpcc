@@ -1,19 +1,12 @@
 import datetime
 import casadi as ca
 import numpy as np
-import torch
 from acados_template import AcadosOcp, AcadosOcpSolver, AcadosModel
 import time
 import os
 import json
 import hashlib
 import sys
-from models.psdf import PSDF
-from models.psdf_wrapper import psdfWrapper
-from models.dd import DifferentialDriveRectangleGeometry
-import l4casadi as l4c
-from models.geometry_utils import polygon_to_edges
-from l4casadi.realtime import RealTimeL4CasADi
 from utils.acados_codegen import AcadosCodegenMixin
 
 class PSDFOptimizerParam:
@@ -55,6 +48,9 @@ class PSDFOptimizerParam:
         self.detection_safety_margin = 0.05 # safety margin for obstacle caps [m]
         self.detection_frequency = 10.0     # obstacle detection frequency [Hz]
 
+        self.device = "cpu"
+        self.use_cuda_graph = False
+
         # Reuse code only within this optimizer's temporary workspace.
         # Cleanup removes it; separate experiments never share build artifacts.
         self.reuse_acados_codegen = True
@@ -75,7 +71,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         self.variables = {}
         self.costs = {} if costs is None else costs
         self.dynamics_opt = dynamics_opt
-        self.psdf_wrapper = None  # psdfWrapper instance
+        self.psdf_wrapper = None
         self._is_initialized = False
         
         # Local window obstacle detector
@@ -235,14 +231,15 @@ class PSDFOptimizer(AcadosCodegenMixin):
         
 
     def create_solver(self):
-        # RealTimeL4CasADi 는 외부 동적 라이브러리가 없으므로 링크 옵션을 설정하지 않는다.
-        from l4casadi.realtime import RealTimeL4CasADi
-        if hasattr(self, 'ped_model') and self.ped_model is not None and not isinstance(self.ped_model, RealTimeL4CasADi):
-            # L4CasADi dynamic library 정보를 acados 컴파일러 옵션에 추가
-            self.ocp.solver_options.model_external_shared_lib_dir = self.ped_model.shared_lib_dir
-            self.ocp.solver_options.model_external_shared_lib_name = self.ped_model.name
-       
         """Create the acados solver"""
+        ped_model = getattr(self, "ped_model", None)
+        if ped_model is not None and getattr(ped_model, "requires_external_shared_lib", True):
+            from l4casadi.realtime import RealTimeL4CasADi
+
+            if not isinstance(ped_model, RealTimeL4CasADi):
+                self.ocp.solver_options.model_external_shared_lib_dir = ped_model.shared_lib_dir
+                self.ocp.solver_options.model_external_shared_lib_name = ped_model.name
+
         self.variables["x"] = "x"
         self.variables["u"] = "u"
         self.ocp.code_export_directory = self.code_export_directory
@@ -250,7 +247,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         build_signature = self._compute_build_signature()
 
         if reuse_codegen and self._can_reuse_codegen(build_signature):
-            print("Reusing cached acados PSDF build artifacts (no recompile).")
+            print(f"Reusing cached acados {self._codegen_name.upper()} build artifacts (no recompile).")
             self.solver = AcadosOcpSolver(
                 None,
                 json_file=self.json_filename,
@@ -259,9 +256,9 @@ class PSDFOptimizer(AcadosCodegenMixin):
             )
         else:
             if reuse_codegen:
-                print("acados PSDF cache miss or source/config changed: rebuilding.")
+                print(f"acados {self._codegen_name.upper()} cache miss or source/config changed: rebuilding.")
             else:
-                print("acados PSDF codegen cache disabled: rebuilding.")
+                print(f"acados {self._codegen_name.upper()} codegen cache disabled: rebuilding.")
             self.solver = AcadosOcpSolver(self.ocp, json_file=self.json_filename)
             if reuse_codegen:
                 self._write_codegen_meta(build_signature)
@@ -322,7 +319,9 @@ class PSDFOptimizer(AcadosCodegenMixin):
         project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         tracked_files = {
             "control/psdf_optimizer.py": os.path.abspath(__file__),
+            "control/analytic_psdf_casadi.py": os.path.join(project_root, "control", "analytic_psdf_casadi.py"),
             "models/psdf_wrapper.py": os.path.join(project_root, "models", "psdf_wrapper.py"),
+            "models/psdf_v2.py": os.path.join(project_root, "models", "psdf_v2.py"),
             "models/psdf.py": os.path.join(project_root, "models", "psdf.py"),
         }
         file_hashes = {k: self._hash_file(v) for k, v in tracked_files.items()}
@@ -381,6 +380,8 @@ class PSDFOptimizer(AcadosCodegenMixin):
     def update_obstacles(self, obstacles_geo): 
         """Update the obstacles in the PSDF wrapper (legacy method)"""
         if self.psdf_wrapper is not None:
+            from models.geometry_utils import polygon_to_edges
+
             all_clusters_A = []
             all_clusters_B = []
             for obs_geo in obstacles_geo:
@@ -491,10 +492,12 @@ class PSDFOptimizer(AcadosCodegenMixin):
         self.set_state(system._state)
 
         if not self._is_initialized:
-            print("Setting up PSDF optimizer...")
+            print(f"Setting up {self._codegen_name.upper()} optimizer...")
             # Setup the OCP Problem
             self.setup_ocp(param, reference_trajectory)
-            self.initialize_ped_model(system, obstacles, E_max=100, device="cpu") # Set the PED model in the OCP
+            self.initialize_ped_model(
+                system, obstacles, E_max=100, device=getattr(param, "device", "cpu")
+            )
 
             self.add_obstacle_avoidance_constraint(param, system, obstacles)
             # Create the acados solver
@@ -540,7 +543,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         if status != 0:
             # Return the solver status through AcadosSolution so the shared
             # trial failure checker can enforce the consecutive-failure limit.
-            print(f"PSDF acados solver failed with status {status}")
+            print(f"{self._codegen_name.upper()} acados solver failed with status {status}")
             
         
         return AcadosSolution(self.solver, self.N, self.variables)
@@ -548,7 +551,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
 
     def initialize_ped_model(self, system, obstacles, E_max=100, K_max = 20, device="cpu"):
         """
-        시스템의 geometry로부터 psdfWrapper 초기화 및 obstacle detector 설정
+        Initialize the PSDF v2 evaluator and its first-order CasADi bridge.
         
         Args:
             system: robot system with geometry
@@ -557,30 +560,33 @@ class PSDFOptimizer(AcadosCodegenMixin):
             K_max: maximum number of clusters to handle
             device: torch device ("cpu" or "cuda")
         """
+        import torch
+        from control.analytic_psdf_casadi import AnalyticPSDFCasADi
+        from models.psdf_wrapper import PSDFV2Wrapper
+
         self.device = device
+        param = getattr(self, "param", None)
 
         if hasattr(system, '_geometry'):
             geometry = system._geometry._geometries[0]  # Get the first geometry
             vertices = geometry._region.get_ccw_vertices() # Get vertices in counter-clockwise order
             
             print(f"vertices.shape: {vertices.shape}")
-            # psdfWrapper 초기화
-            self.psdf_wrapper = psdfWrapper(
+            self.psdf_wrapper = PSDFV2Wrapper(
                 verts=torch.tensor(vertices, dtype=torch.float32, device=device),
                 E_max=E_max,
                 K_max=K_max,
-                device=device
+                device=device,
+                use_cuda_graph=getattr(param, "use_cuda_graph", False),
+                graph_batch_size=self.N + 1 if self.N is not None else None,
             )
             
-            print(f"psdfWrapper initialized with vertices shape: {vertices.shape}")
+            print(f"PSDF v2 wrapper initialized with vertices shape: {vertices.shape}")
             
         else:
             raise ValueError("System must have _geometry attribute")
 
-        # 배치 Jacobian 계산은 GPU에서, acados 내부에서는 파라미터화 된 1차 근사만 사용
-        self.ped_model = RealTimeL4CasADi(self.psdf_wrapper,
-                                          approximation_order=1,
-                                          device=self.device)
+        self.ped_model = AnalyticPSDFCasADi(self.psdf_wrapper, device=self.device)
 
 
 class AcadosSolution:

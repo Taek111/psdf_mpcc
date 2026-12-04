@@ -1,0 +1,686 @@
+Trial CSV directory: /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results
+
+[Trials] maze / psdf trial 1/3, seed=0
+Starting {'mode': 'v2_cuda_graph', 'seed': 0}
+Running single test...
+Start perturbation: seed=0, pose=[0.07751460442186786, 0.7923579027341738, -1.5387751942727323], delta=[0.002514604421867866, -0.0026420972658260378, 0.03202113252216411], clearance=0.013863 m, attempts=1
+Start pose saved to /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results/runs/config01/trial_0001/data/start_pose_MPC_psdf_rectangle_maze_startseed0.json
+Resetting psdf optimizer for clean state...
+Trial failure criteria enabled: movement_window_sec=4.0, movement_threshold=0.03, max_consecutive_solver_failures=20
+generating global path with A* + Line of Sight
+시작 위치: [0.07751 0.79236]
+목적지: [1.8  0.09]
+도착 판정 기준: position L1 <= 0.02m
+Warning: PSDF wrapper not initialized, skipping obstacle update
+Setting up PSDF optimizer...
+vertices.shape: (4, 2)
+PSDF v2 wrapper initialized with vertices shape: (4, 2)
+/home/taek111/projects/psdf_mpcc/models/geometry_utils.py:246: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /opt/conda/conda-bld/pytorch_1724789122112/work/torch/csrc/utils/tensor_new.cpp:278.)
+  edgesA = torch.tensor(edgesA, dtype=torch.float32)
+Added HARD obstacle avoidance constraint with d_safe = 0.0001
+acados PSDF cache miss or source/config changed: rebuilding.
+field AcadosOcpDims.N has been migrated to AcadosOcpOptions.N_horizon. setting AcadosOcpOptions.N_horizon = N. For future comppatibility, please use AcadosOcpOptions.N_horizon directly.
+rm -f libacados_ocp_solver_differential_drive_psdf.so
+rm -f differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o acados_solver_differential_drive_psdf.o acados_solver_differential_drive_psdf.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.c
+cc -shared differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o -o libacados_ocp_solver_differential_drive_psdf.so -L/home/taek111/projects/acados/lib -lacados -lhpipm -lblasfeo -lm  \
+-L -l
+acados was compiled without OpenMP.
+x_ws, u_ws : [ 0.07751  0.79236 -1.53878] [0. 0.]
+solver time:  0.00029790000553475693
+solver time:  0.00029380000341916457
+solver time:  0.000440099996922072
+solver time:  0.0003510999958962202
+solver time:  0.00038050000148359686
+solver time:  0.00030590000096708536
+solver time:  0.00036839999665971845
+solver time:  0.0003243999963160604
+solver time:  0.00033659999462543055
+solver time:  0.00037770000199088827
+solver time:  0.0003249000001233071
+solver time:  0.0003713999976753257
+solver time:  0.00033239999902434647
+solver time:  0.00045619999582413584
+solver time:  0.0003654000029200688
+solver time:  0.0003614000015659258
+solver time:  0.0003828999979305081
+solver time:  0.0003336999943712726
+solver time:  0.0003612000000430271
+solver time:  0.00033489999623270705
+solver time:  0.0003808999972534366
+solver time:  0.00032730000384617597
+solver time:  0.0003400999994482845
+solver time:  0.0003217999983462505
+solver time:  0.00045900000259280205
+solver time:  0.00038070000300649554
+solver time:  0.0003262999962316826
+solver time:  0.0003515999997034669
+solver time:  0.00040160000207833946
+solver time:  0.00043369999912101775
+solver time:  0.00035200000274926424
+solver time:  0.0003543999991961755
+solver time:  0.0003173000004608184
+solver time:  0.00033230000553885475
+solver time:  0.00036890000046696514
+solver time:  0.0003571999986888841
+solver time:  0.0005673000050592236
+solver time:  0.00034980000054929405
+solver time:  0.00033260000054724514
+solver time:  0.0003769000031752512
+solver time:  0.0003772000054595992
+solver time:  0.0003465999980107881
+solver time:  0.0003079000016441569
+solver time:  0.0003105999930994585
+solver time:  0.00036920000275131315
+solver time:  0.00033319999783998355
+solver time:  0.0003271000023232773
+solver time:  0.00032329999521607533
+solver time:  0.0003536000003805384
+solver time:  0.0003496999997878447
+solver time:  0.0003408999982639216
+solver time:  0.0003684999974211678
+solver time:  0.00033819999953266233
+solver time:  0.0003299999953014776
+solver time:  0.0003388999975868501
+solver time:  0.00030839999817544594
+solver time:  0.0003301999968243763
+solver time:  0.00037290000182110816
+solver time:  0.00031459999445360154
+solver time:  0.0004417000018293038
+solver time:  0.0003643000018200837
+solver time:  0.00033800000528572127
+solver time:  0.00030440000409726053
+solver time:  0.0003155999947921373
+solver time:  0.0003262999962316826
+solver time:  0.00034720000257948413
+solver time:  0.00034949999826494604
+solver time:  0.0003060999952140264
+solver time:  0.00039570000080857426
+solver time:  0.00030110000079730526
+solver time:  0.00034820099972421303
+solver time:  0.0003249000001233071
+solver time:  0.0003256999989389442
+solver time:  0.00032780000037746504
+solver time:  0.00032610000198474154
+solver time:  0.0003071999963140115
+solver time:  0.0003285999991931021
+solver time:  0.000334399999701418
+solver time:  0.0003311000036774203
+solver time:  0.0003843000013148412
+solver time:  0.0002793000021483749
+solver time:  0.00037599999632220715
+solver time:  0.0003391999998711981
+solver time:  0.0003508000008878298
+solver time:  0.00033819999953266233
+solver time:  0.0003499000013107434
+solver time:  0.0003592000066419132
+solver time:  0.0003020000003743917
+solver time:  0.0003436999977566302
+solver time:  0.0003249000001233071
+solver time:  0.00029579999682027847
+solver time:  0.00030700000206707045
+solver time:  0.00030169999809004366
+solver time:  0.00032579999970039353
+solver time:  0.00028049999673385173
+solver time:  0.0003456999984337017
+solver time:  0.00032579999970039353
+solver time:  0.00035509999725036323
+solver time:  0.00033350000012433156
+solver time:  0.00037039999733678997
+solver time:  0.00033909999910974875
+solver time:  0.0003699000008055009
+solver time:  0.0003049000006285496
+solver time:  0.0003921000025002286
+solver time:  0.00040040000021690503
+solver time:  0.00029399999766610563
+solver time:  0.0003138999963994138
+solver time:  0.0003588999970816076
+solver time:  0.0003511000031721778
+solver time:  0.000359799996658694
+solver time:  0.00032590000046184286
+solver time:  0.00035650000063469633
+solver time:  0.00031290000333683565
+solver time:  0.00028190000011818483
+solver time:  0.0003020000003743917
+solver time:  0.0003481999956420623
+solver time:  0.0003495999990263954
+solver time:  0.00035039999784203246
+solver time:  0.00048099999548867345
+solver time:  0.00035460000071907416
+solver time:  0.0003452000019024126
+solver time:  0.00034920000325655565
+solver time:  0.0002893999990192242
+solver time:  0.0003431000004638918
+solver time:  0.000367199994798284
+solver time:  0.0003454000034253113
+solver time:  0.0003595000016503036
+solver time:  0.00032130000181496143
+solver time:  0.0003242999955546111
+solver time:  0.00029889999859733507
+solver time:  0.0002993000016431324
+solver time:  0.00027260000206297264
+solver time:  0.0003084999989368953
+solver time:  0.00027300000510877
+solver time:  0.0002824000039254315
+solver time:  0.00028000000020256266
+solver time:  0.00028420000307960436
+solver time:  0.0002547999974922277
+solver time:  0.00030020000122021884
+solver time:  0.0003139000036753714
+solver time:  0.00032720000308472663
+solver time:  0.0003630999999586493
+solver time:  0.00037230000452836975
+solver time:  0.0003580000047804788
+solver time:  0.0003485000052023679
+solver time:  0.0006853999948361889
+solver time:  0.0003221000006305985
+solver time:  0.0003071000028285198
+solver time:  0.00033239999902434647
+solver time:  0.00034759999834932387
+solver time:  0.0003558000025805086
+solver time:  0.00032900000223889947
+solver time:  0.0003408999982639216
+solver time:  0.0003502000035950914
+solver time:  0.00030759999935980886
+solver time:  0.0003637000045273453
+solver time:  0.00033489999623270705
+solver time:  0.00028420000307960436
+solver time:  0.00033600000460864976
+solver time:  0.00032359999750042334
+solver time:  0.0003295999995316379
+solver time:  0.00031319999834522605
+solver time:  0.0003271000023232773
+solver time:  0.0003671000013127923
+solver time:  0.0003471000018180348
+solver time:  0.0003403999944566749
+solver time:  0.0003335999936098233
+solver time:  0.00032839999767020345
+solver time:  0.0003434000027482398
+solver time:  0.000407600004109554
+solver time:  0.0002812000020639971
+solver time:  0.0003077000001212582
+solver time:  0.0003116000007139519
+solver time:  0.0003069000013056211
+solver time:  0.0003108999953838065
+solver time:  0.00035180000122636557
+solver time:  0.0003223999956389889
+solver time:  0.00029740000172751024
+solver time:  0.00033039999834727496
+solver time:  0.000305800000205636
+solver time:  0.00033310000435449183
+solver time:  0.00025829999503912404
+solver time:  0.00028059999749530107
+solver time:  0.0002730999985942617
+목적지에 도착했습니다! 현재 위치: [1.80739 0.08657], 시간: 18.40초
+Using psdf optimizer with differential_drive dynamics:
+median:  0.0003346499979670625
+std:  4.72558790191894e-05
+min:  0.0002547999974922277
+max:  0.0006853999948361889
+Simulation finished.
+Run outcome: status=success, reason=None, final_time=18.39999999999999, distance_to_goal=0.018549243728166576
+Single test completed.
+CUDA Graph {'mode': 'v2_cuda_graph', 'seed': 0}: {'queries': 184, 'captures': 1, 'replays': 184}
+Finished {'mode': 'v2_cuda_graph', 'seed': 0}: success in 4.59 s
+[Trials] Saved: status=success, successful solver steps=184
+
+[Trials] maze / psdf trial 2/3, seed=1
+Starting {'mode': 'v2_cuda_graph', 'seed': 1}
+Running single test...
+Start perturbation: seed=1, pose=[0.08191168384129571, 0.8114323628700231, -1.5542744729857272], delta=[0.006911683841295721, 0.016432362870023167, 0.01652185380916936], clearance=0.010607 m, attempts=1
+Start pose saved to /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results/runs/config01/trial_0002/data/start_pose_MPC_psdf_rectangle_maze_startseed1.json
+Resetting psdf optimizer for clean state...
+Trial failure criteria enabled: movement_window_sec=4.0, movement_threshold=0.03, max_consecutive_solver_failures=20
+generating global path with A* + Line of Sight
+시작 위치: [0.08191 0.81143]
+목적지: [1.8  0.09]
+도착 판정 기준: position L1 <= 0.02m
+Warning: PSDF wrapper not initialized, skipping obstacle update
+Setting up PSDF optimizer...
+vertices.shape: (4, 2)
+PSDF v2 wrapper initialized with vertices shape: (4, 2)
+Added HARD obstacle avoidance constraint with d_safe = 0.0001
+acados PSDF cache miss or source/config changed: rebuilding.
+field AcadosOcpDims.N has been migrated to AcadosOcpOptions.N_horizon. setting AcadosOcpOptions.N_horizon = N. For future comppatibility, please use AcadosOcpOptions.N_horizon directly.
+rm -f libacados_ocp_solver_differential_drive_psdf.so
+rm -f differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o acados_solver_differential_drive_psdf.o acados_solver_differential_drive_psdf.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.c
+cc -shared differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o -o libacados_ocp_solver_differential_drive_psdf.so -L/home/taek111/projects/acados/lib -lacados -lhpipm -lblasfeo -lm  \
+-L -l
+acados was compiled without OpenMP.
+x_ws, u_ws : [ 0.08191  0.81143 -1.55427] [0. 0.]
+solver time:  0.00029689999792026356
+solver time:  0.000287499999103602
+solver time:  0.00035910000588046387
+solver time:  0.0003173000004608184
+solver time:  0.0003549999964889139
+solver time:  0.0003093999985139817
+solver time:  0.0003317000009701587
+solver time:  0.0003702000030898489
+solver time:  0.0003598000039346516
+solver time:  0.0003536000003805384
+solver time:  0.00036469999758992344
+solver time:  0.0003463000030023977
+solver time:  0.0003308000013930723
+solver time:  0.0003426000039326027
+solver time:  0.00036250000266591087
+solver time:  0.00030509999487549067
+solver time:  0.0005845000050612725
+solver time:  0.00030559999868273735
+solver time:  0.0003313999986858107
+solver time:  0.0003071999963140115
+solver time:  0.00028200000087963417
+solver time:  0.0002815999978338368
+solver time:  0.0003240999940317124
+solver time:  0.00028500000189524144
+solver time:  0.00031960000342223793
+solver time:  0.000370699999621138
+solver time:  0.0003511000031721778
+solver time:  0.0003476000056252815
+solver time:  0.00034919999598059803
+solver time:  0.0007288000051630661
+solver time:  0.0006415000025299378
+solver time:  0.0003512999974191189
+solver time:  0.0003885000041918829
+solver time:  0.0003795000011450611
+solver time:  0.00037180000072112307
+solver time:  0.00036700000055134296
+solver time:  0.0003749000024981797
+solver time:  0.0003099999958067201
+solver time:  0.00034299999970244244
+solver time:  0.0003480000013951212
+solver time:  0.00035509999725036323
+solver time:  0.00032329999521607533
+solver time:  0.00030469999910565093
+solver time:  0.000309199996991083
+solver time:  0.00030730000435141847
+solver time:  0.00038610000046901405
+solver time:  0.00032449999707750976
+solver time:  0.00035660000139614567
+solver time:  0.00030359999800566584
+solver time:  0.0003445009933784604
+solver time:  0.0003495999990263954
+solver time:  0.00036440000258153304
+solver time:  0.00033850000181701034
+solver time:  0.0003395999956410378
+solver time:  0.00035339999885763973
+solver time:  0.00035000000207219273
+solver time:  0.0003389000048628077
+solver time:  0.00032730000384617597
+solver time:  0.000726799997210037
+solver time:  0.00030559999868273735
+solver time:  0.00037460000021383166
+solver time:  0.0003282000034232624
+solver time:  0.00037010000232839957
+solver time:  0.0003040999945369549
+solver time:  0.0003482999964035116
+solver time:  0.0004360000020824373
+solver time:  0.0005753000004915521
+solver time:  0.0004115000047022477
+solver time:  0.0003318999952170998
+solver time:  0.0003939000016544014
+solver time:  0.0005261999976937659
+solver time:  0.0003317000009701587
+solver time:  0.00032330000249203295
+solver time:  0.0003721000030054711
+solver time:  0.0003349999969941564
+solver time:  0.0003265999985160306
+solver time:  0.0003049000006285496
+solver time:  0.0005702999987988733
+solver time:  0.0005744000009144656
+solver time:  0.0003467999995336868
+solver time:  0.00040270000317832455
+solver time:  0.00030270000570453703
+solver time:  0.0003913000036845915
+solver time:  0.00032410000130767
+solver time:  0.00034929999674204737
+solver time:  0.0003615000023273751
+solver time:  0.00036700000055134296
+solver time:  0.00034980000054929405
+solver time:  0.00030759999935980886
+solver time:  0.0005892000044696033
+solver time:  0.00030730000435141847
+solver time:  0.0003051000021514483
+solver time:  0.00030390000029001385
+solver time:  0.00033059999987017363
+solver time:  0.0003279000011389144
+solver time:  0.00030530000367434695
+solver time:  0.00036589999945135787
+solver time:  0.00030140000308165327
+solver time:  0.0003752999982680194
+solver time:  0.000323799999023322
+solver time:  0.0003721999964909628
+solver time:  0.0003372000064700842
+solver time:  0.000691299996105954
+solver time:  0.0005442999972729012
+solver time:  0.00039640099566895515
+solver time:  0.00039339999784715474
+solver time:  0.0003338000024086796
+solver time:  0.0003025999976671301
+solver time:  0.00035000000207219273
+solver time:  0.00035679999564308673
+solver time:  0.00036410000029718503
+solver time:  0.00033039999834727496
+solver time:  0.0003871000008075498
+solver time:  0.00032700000156182796
+solver time:  0.00028450000536395237
+solver time:  0.0005802999949082732
+solver time:  0.00035180000122636557
+solver time:  0.0003825000021606684
+solver time:  0.00035039999784203246
+solver time:  0.0003512999974191189
+solver time:  0.0003699000008055009
+solver time:  0.00032949999877018854
+solver time:  0.00032839999767020345
+solver time:  0.0004822000046260655
+solver time:  0.0003602010037866421
+solver time:  0.00034449999657226726
+solver time:  0.0003246000051149167
+solver time:  0.0003499000013107434
+solver time:  0.0003260999947087839
+solver time:  0.00035539999953471124
+solver time:  0.00035000099887838587
+solver time:  0.0004964999970979989
+solver time:  0.0002815000043483451
+solver time:  0.00028270000620977953
+solver time:  0.0002767999976640567
+solver time:  0.00030479999986710027
+solver time:  0.000301499996567145
+solver time:  0.00030890000198269263
+solver time:  0.00028809999639634043
+solver time:  0.0002907999951275997
+solver time:  0.0003388999975868501
+solver time:  0.00033379999513272196
+solver time:  0.0003338999958941713
+solver time:  0.0003767000016523525
+solver time:  0.00036859999818261713
+solver time:  0.0003547000014805235
+solver time:  0.0006247999990591779
+solver time:  0.0003288000007160008
+solver time:  0.0003195000026607886
+solver time:  0.0003727000002982095
+solver time:  0.0003304999991087243
+solver time:  0.0003524999992805533
+solver time:  0.00032479999936185777
+solver time:  0.00035489999572746456
+solver time:  0.0003578000032575801
+solver time:  0.0003071000028285198
+solver time:  0.0006064999979571439
+solver time:  0.00035490000300342217
+solver time:  0.00028790000214939937
+solver time:  0.0003679000001284294
+solver time:  0.00051299999904586
+solver time:  0.0003279999946244061
+solver time:  0.00030780000088270754
+solver time:  0.00033960000291699544
+solver time:  0.00035060000664088875
+solver time:  0.00033770000300137326
+solver time:  0.0003256999989389442
+solver time:  0.00030449999758275226
+solver time:  0.0003124000068055466
+solver time:  0.0003254999974160455
+solver time:  0.00038810000114608556
+solver time:  0.00029579999682027847
+solver time:  0.0003083000046899542
+solver time:  0.0003212000010535121
+solver time:  0.0003223000021534972
+solver time:  0.0003428999989409931
+solver time:  0.0002893000055337325
+solver time:  0.0003336999943712726
+solver time:  0.00030160000460455194
+solver time:  0.0003269000008003786
+solver time:  0.0003630999999586493
+solver time:  0.0003359000038472004
+solver time:  0.00028440000460250303
+solver time:  0.0002821000016410835
+solver time:  0.00028029999521095306
+목적지에 도착했습니다! 현재 위치: [1.80739 0.08657], 시간: 18.50초
+Using psdf optimizer with differential_drive dynamics:
+median:  0.00033960000291699544
+std:  8.233718086488921e-05
+min:  0.0002767999976640567
+max:  0.0007288000051630661
+Simulation finished.
+Run outcome: status=success, reason=None, final_time=18.499999999999993, distance_to_goal=0.018549245042095208
+Single test completed.
+CUDA Graph {'mode': 'v2_cuda_graph', 'seed': 1}: {'queries': 185, 'captures': 1, 'replays': 185}
+Finished {'mode': 'v2_cuda_graph', 'seed': 1}: success in 3.82 s
+[Trials] Saved: status=success, successful solver steps=185
+
+[Trials] maze / psdf trial 3/3, seed=2
+Starting {'mode': 'v2_cuda_graph', 'seed': 2}
+Running single test...
+Start perturbation: seed=2, pose=[0.07878106763587066, 0.784545031170385, -1.5914495039644911], delta=[0.003781067635870661, -0.010454968829614948, -0.020653177169594677], clearance=0.013432 m, attempts=1
+Start pose saved to /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results/runs/config01/trial_0003/data/start_pose_MPC_psdf_rectangle_maze_startseed2.json
+Resetting psdf optimizer for clean state...
+Trial failure criteria enabled: movement_window_sec=4.0, movement_threshold=0.03, max_consecutive_solver_failures=20
+generating global path with A* + Line of Sight
+시작 위치: [0.07878 0.78455]
+목적지: [1.8  0.09]
+도착 판정 기준: position L1 <= 0.02m
+Warning: PSDF wrapper not initialized, skipping obstacle update
+Setting up PSDF optimizer...
+vertices.shape: (4, 2)
+PSDF v2 wrapper initialized with vertices shape: (4, 2)
+Added HARD obstacle avoidance constraint with d_safe = 0.0001
+acados PSDF cache miss or source/config changed: rebuilding.
+field AcadosOcpDims.N has been migrated to AcadosOcpOptions.N_horizon. setting AcadosOcpOptions.N_horizon = N. For future comppatibility, please use AcadosOcpOptions.N_horizon directly.
+rm -f libacados_ocp_solver_differential_drive_psdf.so
+rm -f differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o acados_solver_differential_drive_psdf.o acados_solver_differential_drive_psdf.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.c
+cc -fPIC -std=c99   -O2 -I/home/taek111/projects/acados/include -I/home/taek111/projects/acados/include/acados -I/home/taek111/projects/acados/include/blasfeo/include -I/home/taek111/projects/acados/include/hpipm/include  -c -o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.c
+cc -shared differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun_jac_uxt_zt.o differential_drive_psdf_constraints/differential_drive_psdf_constr_h_fun.o acados_solver_differential_drive_psdf.o differential_drive_psdf_model/differential_drive_psdf_expl_ode_fun.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_forw.o differential_drive_psdf_model/differential_drive_psdf_expl_vde_adj.o -o libacados_ocp_solver_differential_drive_psdf.so -L/home/taek111/projects/acados/lib -lacados -lhpipm -lblasfeo -lm  \
+-L -l
+acados was compiled without OpenMP.
+x_ws, u_ws : [ 0.07878  0.78455 -1.59145] [0. 0.]
+solver time:  0.0003919000009773299
+solver time:  0.0005681000038748607
+solver time:  0.00033599999733269215
+solver time:  0.0003623000011430122
+solver time:  0.0003771999981836416
+solver time:  0.0003300000025774352
+solver time:  0.0005930000043008476
+solver time:  0.000331000002915971
+solver time:  0.00034050000249408185
+solver time:  0.00033340000663883984
+solver time:  0.00035629999911179766
+solver time:  0.0003304999991087243
+solver time:  0.0003501999963191338
+solver time:  0.0002798999994411133
+solver time:  0.00028200000087963417
+solver time:  0.0002975999959744513
+solver time:  0.00029129999893484637
+solver time:  0.00035480000224197283
+solver time:  0.0002821000016410835
+solver time:  0.0003166999958921224
+solver time:  0.00032780000037746504
+solver time:  0.0004393999988678843
+solver time:  0.00031350000062957406
+solver time:  0.00032869999995455146
+solver time:  0.00039989999640965834
+solver time:  0.0004625999936251901
+solver time:  0.0006315999999060296
+solver time:  0.00046409999777097255
+solver time:  0.0004628000024240464
+solver time:  0.00041480000072624534
+solver time:  0.00044319999869912863
+solver time:  0.0004476999965845607
+solver time:  0.00045810000301571563
+solver time:  0.0006211009967955761
+solver time:  0.00033070000063162297
+solver time:  0.00035509999725036323
+solver time:  0.0003084999989368953
+solver time:  0.00030590000096708536
+solver time:  0.0003294000052846968
+solver time:  0.0003463000030023977
+solver time:  0.00039789999573258683
+solver time:  0.00031630000012228265
+solver time:  0.0003397000036784448
+solver time:  0.0003763999993680045
+solver time:  0.0004135999988648109
+solver time:  0.0003589999978430569
+solver time:  0.0005515000011655502
+solver time:  0.0003395999956410378
+solver time:  0.00033149999944726005
+solver time:  0.00034810000215657055
+solver time:  0.0003690000012284145
+solver time:  0.000352399998519104
+solver time:  0.0003130999975837767
+solver time:  0.00035900000511901453
+solver time:  0.0003023999961442314
+solver time:  0.00030479999986710027
+solver time:  0.0003704999980982393
+solver time:  0.00030469999910565093
+solver time:  0.0003744999994523823
+solver time:  0.0003096000000368804
+solver time:  0.0003490999952191487
+solver time:  0.0003842000005533919
+solver time:  0.00033830000029411167
+solver time:  0.00032749999809311703
+solver time:  0.0003147000024910085
+solver time:  0.00035319999733474106
+solver time:  0.0003302999975858256
+solver time:  0.000311701005557552
+solver time:  0.00035179999395040795
+solver time:  0.00032559999817749485
+solver time:  0.00032960100361378863
+solver time:  0.0003187000038451515
+solver time:  0.00032470000587636605
+solver time:  0.00032869999995455146
+solver time:  0.0002944999941973947
+solver time:  0.0003496999997878447
+solver time:  0.00033850000181701034
+solver time:  0.0003274000046076253
+solver time:  0.0003419999993639067
+solver time:  0.00031670000316808
+solver time:  0.00037169999995967373
+solver time:  0.00033540000003995374
+solver time:  0.00040299999818671495
+solver time:  0.0003505000058794394
+solver time:  0.0003837999975075945
+solver time:  0.00033900000562425703
+solver time:  0.00032730000384617597
+solver time:  0.00034109999978682026
+solver time:  0.00031370000215247273
+solver time:  0.00030440000409726053
+solver time:  0.0003034000037587248
+solver time:  0.0003256999989389442
+solver time:  0.00039209999522427097
+solver time:  0.0002992000008816831
+solver time:  0.00034920000325655565
+solver time:  0.00029859999631298706
+solver time:  0.0003682000024127774
+solver time:  0.0003352000057930127
+solver time:  0.0003679999936139211
+solver time:  0.00043229999573668465
+solver time:  0.0003693999969982542
+solver time:  0.00032110000029206276
+solver time:  0.0003532999980961904
+solver time:  0.00037059999885968864
+solver time:  0.0003136999948765151
+solver time:  0.0002913999996962957
+solver time:  0.00037400000292109326
+solver time:  0.0003246000051149167
+solver time:  0.0003488000002107583
+solver time:  0.00034279999817954376
+solver time:  0.0003549999964889139
+solver time:  0.00032869999995455146
+solver time:  0.00027289999707136303
+solver time:  0.0003269000008003786
+solver time:  0.0003597000031732023
+solver time:  0.00037029999657534063
+solver time:  0.00032839999767020345
+solver time:  0.00036279999767430127
+solver time:  0.00033879999682540074
+solver time:  0.0003065999990212731
+solver time:  0.0003265999985160306
+solver time:  0.0002883000051951967
+solver time:  0.0003463000030023977
+solver time:  0.0003283000041847117
+solver time:  0.0003015999973285943
+solver time:  0.0003488000002107583
+solver time:  0.00033620000613154843
+solver time:  0.00030010099726496264
+solver time:  0.0003085999996983446
+solver time:  0.0002821000016410835
+solver time:  0.0002823999966494739
+solver time:  0.00029599999834317714
+solver time:  0.00028870000096503645
+solver time:  0.00028729999758070335
+solver time:  0.00032249999640043825
+solver time:  0.0002877000006265007
+solver time:  0.00028390000079525635
+solver time:  0.0003569999971659854
+solver time:  0.0003116000007139519
+solver time:  0.0003552999987732619
+solver time:  0.0003617999973357655
+solver time:  0.0004130000015720725
+solver time:  0.00035320000461069867
+solver time:  0.0003519000019878149
+solver time:  0.0006065999987185933
+solver time:  0.00042799999937415123
+solver time:  0.00030309999419841915
+solver time:  0.00035909999860450625
+solver time:  0.0003389999983482994
+solver time:  0.00037519999750657007
+solver time:  0.00033009999606292695
+solver time:  0.00035059999936493114
+solver time:  0.0003521000035107136
+solver time:  0.0003161999993608333
+solver time:  0.00033180000173160806
+solver time:  0.00033059999987017363
+solver time:  0.00028020000172546133
+solver time:  0.0003287999934400432
+solver time:  0.0003400999994482845
+solver time:  0.0003605999954743311
+solver time:  0.00032310000096913427
+solver time:  0.0004805999997188337
+solver time:  0.00036949999775970355
+solver time:  0.00032840000494616106
+solver time:  0.0003240000005462207
+solver time:  0.000301799998851493
+solver time:  0.00033090000215452164
+solver time:  0.0003177999969921075
+solver time:  0.0003544999999576248
+solver time:  0.0003312999979243614
+solver time:  0.00030300000071292743
+solver time:  0.00031820000003790483
+solver time:  0.0003795000011450611
+solver time:  0.00030870000045979396
+solver time:  0.0003237000055378303
+solver time:  0.0003049000006285496
+solver time:  0.00029260000155773014
+solver time:  0.0003252000024076551
+solver time:  0.00036070000351173803
+solver time:  0.00031060000037541613
+solver time:  0.0003352999992785044
+solver time:  0.0002769999991869554
+solver time:  0.0002800999936880544
+목적지에 도착했습니다! 현재 위치: [1.80739 0.08657], 시간: 18.30초
+Using psdf optimizer with differential_drive dynamics:
+median:  0.0003352000057930127
+std:  6.0609666707113286e-05
+min:  0.00027289999707136303
+max:  0.0006315999999060296
+Simulation finished.
+Run outcome: status=success, reason=None, final_time=18.29999999999999, distance_to_goal=0.018549249346822894
+Single test completed.
+CUDA Graph {'mode': 'v2_cuda_graph', 'seed': 2}: {'queries': 183, 'captures': 1, 'replays': 183}
+Finished {'mode': 'v2_cuda_graph', 'seed': 2}: success in 3.92 s
+[Trials] Saved: status=success, successful solver steps=183
+Trial outcomes: /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results/trial_results.csv
+Success rates and solver mean/p95 [s]: /home/taek111/projects/psdf_mpcc/benchmark_runs/maze_gjk_vs_psdf_v2_20261205/navigation/v2_cuda_graph/results/summary.csv

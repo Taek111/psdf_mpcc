@@ -1,0 +1,11 @@
+{
+  "scope": "All SF failures at DoN 0.84, 0.85, 0.86; no simulation or solver call.",
+  "candidate_count": 80,
+  "geometric_hazards": "13 interior polygons plus top/left/bottom/right signed map boundaries. External wall polygons replaced to avoid counting the same wall twice.",
+  "transfer": "Nearest geometric hazard changes A to B in one recorded step, d_A increases > 0.1 mm, d_B decreases > 0.1 mm. Last 1.0 s before first guard inspected. Not the controller-selected feature.",
+  "selection": "For each boundary/contact/positive-guard category, restrict to paired MF success, then prefer direct transfer, transfer in last 1 s, lowest DoN, lowest seed. Illustrative outcome-selected cases, not representative frequency estimates.",
+  "discrete_sampling_s": 0.1,
+  "clearance_reconciled_trials": 80,
+  "source_min_max_abs_difference_mm": 9.454242944073599e-17,
+  "limitations": "Obstacle-level proxy misses within-polygon feature changes and does not recover linearization point, gradient, nominal predictions, or active constraint. Current SF/MF risk constraints differ beyond feature count."
+}

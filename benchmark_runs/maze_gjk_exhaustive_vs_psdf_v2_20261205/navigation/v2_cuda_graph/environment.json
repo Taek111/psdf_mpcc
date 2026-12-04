@@ -1,0 +1,26 @@
+{
+  "mode": "v2_cuda_graph",
+  "gjk_obstacle_search": "exhaustive, with one pairwise query per obstacle",
+  "gjk_optimizer_sha256": "2c84ab7a8e27e71f0c3b6a05636bd9aa8270c610f36f9f2c07c0ce28c39a27cb",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.31",
+  "python": "3.10.13",
+  "casadi": "3.7.0",
+  "numpy": "2.2.5",
+  "torch": "2.4.1",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch_threads": 1,
+  "diagnostic_pose_query": "disabled uniformly by the comparison harness",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MPLBACKEND": "Agg"
+  },
+  "timing_scope": {
+    "trial_wall_s": "run_single_test including initialization, navigation and cleanup",
+    "initial_setup_s": "first optimizer.setup including acados code generation",
+    "solve_nlp_s": "get_params, acados solver.solve and surrounding parameter work",
+    "query_s": "get_params over N+1 poses including transfers and first-time capture",
+    "acados_s": "acados solver.solve using optimizer's own recorded clock"
+  }
+}

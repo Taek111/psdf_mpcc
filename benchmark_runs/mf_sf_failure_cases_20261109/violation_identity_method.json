@@ -1,0 +1,32 @@
+{
+  "reference": "A = previous actual-pose nearest geometric hazard, not logged optimizer feature",
+  "event": "First stored pose with minimum geometric clearance <=0.05 mm; matches first guard in all 244 cases",
+  "hazard_set": [
+    "obstacle_0",
+    "obstacle_1",
+    "obstacle_2",
+    "obstacle_3",
+    "obstacle_4",
+    "obstacle_5",
+    "obstacle_6",
+    "obstacle_7",
+    "obstacle_8",
+    "obstacle_9",
+    "obstacle_10",
+    "obstacle_11",
+    "obstacle_12",
+    "top_boundary",
+    "left_boundary",
+    "bottom_boundary",
+    "right_boundary"
+  ],
+  "violation_threshold_mm": 0.05,
+  "numerical_tolerance_m": 1e-12,
+  "definition": {
+    "old_only": "Only A is below the clearance threshold",
+    "other_only": "A remains above threshold; at least one different hazard violates",
+    "old_and_other": "A and at least one different hazard both violate"
+  },
+  "physical_contact_definition": "Separate flags at <=0 mm, without tolerance, on the same actual event pose",
+  "limitations": "Geometric hard-clearance proxy; no claims about internal candidate-feature IDs or affine/chance-constraint residuals. Previous pose has no violating hazard, so labels compare to the previous nearest hazard, not to an already violated feature."
+}

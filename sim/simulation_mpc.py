@@ -168,12 +168,16 @@ class simulation_mpc:
 
     @staticmethod
     def _get_current_psdf_for_logging(optimizer, current_pose):
-        """Reuse the optimizer's current-step PSDF when it exposes a cache.
+        """Use the optimizer's distance query or current-step PSDF cache.
 
         An unavailable cache is recorded as NaN rather than evaluating PSDF
         again. The optimizer owns cache invalidation and any debug evaluation.
         Optimizers without this interface retain their existing logging path.
         """
+        get_current_distance = getattr(optimizer, "get_current_distance", None)
+        if callable(get_current_distance):
+            return float(get_current_distance(current_pose))
+
         get_current_psdf = getattr(optimizer, "get_current_psdf", None)
         if callable(get_current_psdf):
             try:
@@ -950,6 +954,7 @@ class simulation_mpc:
             "uobca": "MPC_UOBCA_",
             "sipoc": "MPC_sipoc_",
             "psdf": "MPC_psdf_",
+            "gjk": "MPC_gjk_",
             "mpcc": "MPC_mpcc_",
             "cc_sf": "MPC_cc_sf_",
             "cc_mf": "MPC_cc_mf_",
@@ -1417,7 +1422,7 @@ class simulation_mpc:
         Args:
             maze_type: Type of maze environment ("s_path", "straight_corridor", "maze", "oblique_maze", "parking")
             robot_shape: Shape of robot ("rectangle", "pentagon", "triangle", "lshape")
-            optimizer_type: Type of optimizer ("obca", "psdf", "mpcc", "cc_mf",
+            optimizer_type: Type of optimizer ("obca", "psdf", "gjk", "mpcc", "cc_mf",
                 "cc_sf", "dcbf", "cc_ecs", "sipoc", "uobca")
             dynamics_type: Type of dynamics ("differential_drive")
             path_planner: Type of path planner.
@@ -1615,7 +1620,7 @@ class simulation_mpc:
             if pose_covariance is not None:
                 optimizer.set_pose_covariance(pose_covariance)
             optimizer_name = "uobca"
-        elif optimizer_type == "psdf":
+        elif optimizer_type in ("psdf", "gjk"):
             from control.psdf_optimizer import PSDFOptimizer, PSDFOptimizerParam
 
             opt_param = PSDFOptimizerParam()
@@ -1631,8 +1636,16 @@ class simulation_mpc:
                       f"window={opt_param.detection_window_width}x{opt_param.detection_window_height}m, "
                       f"margin={opt_param.detection_safety_margin}m, freq={opt_param.detection_frequency}Hz")
             
-            optimizer = PSDFOptimizer()
-            optimizer_name = "psdf"
+            if optimizer_type == "gjk":
+                from control.gjk_optimizer import GJKOptimizer
+
+                optimizer = GJKOptimizer()
+            else:
+                self._apply_param_overrides(
+                    opt_param, self._get_config_block(config, "psdf"), "psdf"
+                )
+                optimizer = PSDFOptimizer()
+            optimizer_name = optimizer_type
         elif optimizer_type == "mpcc":
             from control.mpcc_optimizer import MPCCOptimizer, MPCCOptimizerParam
 
@@ -1849,7 +1862,7 @@ class simulation_mpc:
         
         # Legacy methods require the obstacle-update hook. MPCC-family setup
         # already owns those updates; its hook is diagnostic-only.
-        if optimizer_type in ("psdf", "dcbf") or (
+        if optimizer_type in ("psdf", "gjk", "dcbf") or (
             optimizer_type in ("mpcc", "cc_mf", "cc_sf", "cc_ecs")
             and controller.use_debug
         ):
@@ -1876,7 +1889,7 @@ class simulation_mpc:
                     and not getattr(optimizer_obj, "updates_obstacles_in_setup", False)
                 ):
                     # MPCC-family setup owns the full obstacle snapshot. Legacy
-                    # PSDF optimizers still rely on this control-loop update.
+                    # PSDF and GJK still rely on this control-loop update.
                     optimizer_obj.update_obstacles(obstacles)
 
                 if (hasattr(optimizer_obj, 'obstacle_detector') and 
@@ -1896,9 +1909,11 @@ class simulation_mpc:
                 )
 
                 # Collect values for CSV logging.
-                sdf_value = self._get_current_psdf_for_logging(
-                    optimizer_obj, current_pose,
-                )
+                sdf_value = float("nan")
+                if optimizer_type != "gjk" or controller.use_debug:
+                    sdf_value = self._get_current_psdf_for_logging(
+                        optimizer_obj, current_pose,
+                    )
 
                 path_s = None
                 predicted_s = None
@@ -2033,8 +2048,10 @@ class simulation_mpc:
         elif controller.use_debug and optimizer_type == "cc_ecs":
             self.save_cc_ecs_history_to_csv()
 
-        # Save pose-SDF data to CSV for PSDF-family optimizers
-        if controller.use_debug and optimizer_type in ("psdf", "mpcc", "cc_mf", "cc_sf", "cc_ecs"):
+        # Save pose-SDF data to CSV for distance-query optimizers.
+        if controller.use_debug and optimizer_type in (
+            "psdf", "gjk", "mpcc", "cc_mf", "cc_sf", "cc_ecs",
+        ):
             csv_filename = f"pose_sdf_{self.current_name}"
             self.save_pose_sdf_to_csv(csv_filename)
         

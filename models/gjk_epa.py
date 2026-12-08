@@ -1,8 +1,9 @@
 """CPU signed-distance queries for pairs of planar convex polygons."""
 
-from collections.abc import Callable, Iterable
+from __future__ import annotations
+
 from math import hypot
-from typing import NamedTuple
+from typing import Callable, Iterable, NamedTuple
 
 import numpy as np
 

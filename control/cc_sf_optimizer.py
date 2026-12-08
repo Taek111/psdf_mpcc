@@ -1044,7 +1044,7 @@ class CCSFOptimizer(MPCCOptimizer):
             if self._debug_enabled(param):
                 print("Setting up CC-SF optimizer...")
             if use_obstacle_constraint:
-                self.initialize_ped_model(
+                self.initialize_distance_query(
                     system, obstacles, E_max=100, K_max=20,
                     device=param.augmented_psdf_device,
                 )
@@ -1185,7 +1185,7 @@ class CCSFOptimizer(MPCCOptimizer):
             },
         )
 
-    def initialize_ped_model(self, system, obstacles, E_max=100, K_max=20, device="cuda"):
+    def initialize_distance_query(self, system, obstacles, E_max=100, K_max=20, device="cuda"):
         device = self._require_cuda_device(device)
         self.device = device
         if not hasattr(system, "_geometry"):

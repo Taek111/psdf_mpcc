@@ -25,7 +25,7 @@ def main():
     config["test_configs"][0]["optimizer_type"] = "psdf"
     config["psdf"] = {"device": "cuda", "use_cuda_graph": True}
     snapshots = []
-    original_init = PSDFOptimizer.initialize_ped_model
+    original_init = PSDFOptimizer.initialize_distance_query
     original_params = PSDFOptimizerParam.__init__
 
     @wraps(original_init)
@@ -47,7 +47,7 @@ def main():
         original_params(params)
         params.use_debug = False
 
-    PSDFOptimizer.initialize_ped_model = initialize_ped
+    PSDFOptimizer.initialize_distance_query = initialize_ped
     PSDFOptimizerParam.__init__ = initialize_params
     test_nmpc.simulation_mpc._get_current_psdf_for_logging = staticmethod(lambda *_: np.nan)
     rows = test_nmpc.run_trial_batch(args, config)

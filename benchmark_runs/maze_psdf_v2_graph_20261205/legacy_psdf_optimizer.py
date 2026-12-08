@@ -313,11 +313,12 @@ class PSDFOptimizer(AcadosCodegenMixin):
             return 0
 
     def _compute_build_signature(self):
-        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        from benchmark_runs.maze_psdf_v2_graph_20261205 import legacy_psdf_wrapper
+
         tracked_files = {
-            "control/psdf_optimizer.py": os.path.abspath(__file__),
-            "models/psdf_wrapper.py": os.path.join(project_root, "models", "psdf_wrapper.py"),
-            "models/psdf.py": os.path.join(project_root, "models", "psdf.py"),
+            "legacy_psdf_optimizer.py": os.path.abspath(__file__),
+            "legacy_psdf_wrapper.py": legacy_psdf_wrapper.__file__,
+            "legacy_psdf.py": legacy_psdf_wrapper.legacy_psdf.__file__,
         }
         file_hashes = {k: self._hash_file(v) for k, v in tracked_files.items()}
 
@@ -490,7 +491,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
             print(f"Setting up {self._codegen_name.upper()} optimizer...")
             # Setup the OCP Problem
             self.setup_ocp(param, reference_trajectory)
-            self.initialize_ped_model(system, obstacles, E_max=100, device="cpu") # Set the PED model in the OCP
+            self.initialize_distance_query(system, obstacles, E_max=100, device="cpu") # Set the PED model in the OCP
 
             self.add_obstacle_avoidance_constraint(param, system, obstacles)
             # Create the acados solver
@@ -542,7 +543,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         return AcadosSolution(self.solver, self.N, self.variables)
 
 
-    def initialize_ped_model(self, system, obstacles, E_max=100, K_max = 20, device="cpu"):
+    def initialize_distance_query(self, system, obstacles, E_max=100, K_max = 20, device="cpu"):
         """
         시스템의 geometry로부터 psdfWrapper 초기화 및 obstacle detector 설정
         
@@ -555,7 +556,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         """
         import torch
         from l4casadi.realtime import RealTimeL4CasADi
-        from models.psdf_wrapper import psdfWrapper
+        from benchmark_runs.maze_psdf_v2_graph_20261205.legacy_psdf_wrapper import psdfWrapper
 
         self.device = device
 

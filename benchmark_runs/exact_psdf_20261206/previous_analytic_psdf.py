@@ -1,10 +1,8 @@
-"""Legacy PSDF distance with an explicit, tie-aware pose gradient."""
+"""Polygon-Set Distance Field with an analytic, tie-aware pose gradient."""
 
 import torch
 import torch.nn.functional as F
-from torch import Tensor
-
-from models.psdf import PSDF as _LegacyPSDF
+from torch import Tensor, nn
 
 
 def _tie_weights(values: Tensor, extremum: Tensor, dim: int) -> Tensor:
@@ -38,14 +36,67 @@ def _point_segment(
     return distance_sq, 2.0 * (residual - correction.unsqueeze(-1) * edge)
 
 
-class PSDF(_LegacyPSDF):
+class PSDF(nn.Module):
     """Return ``(distance[B], pose_gradient[B, 3])`` in world coordinates.
 
-    Inputs and fixed footprint caches follow :class:`models.psdf.PSDF`.
-    The original extrema and branch selection also define the derivative at
-    ties, contact and penetration. The forward pass uses tensor operations.
+    The footprint vertices are convex and CCW in the robot body frame.
+    Obstacle edge endpoints have shape (K, E, 2), their validity mask has
+    shape (K, E), and poses have shape (B, 3) with columns x, y, and yaw.
+    The gradient follows the active branch and averages ties within each
+    reduction.
     An optional ``cluster_mask[K]`` excludes padded clusters from the minimum.
     """
+
+    def __init__(self, verts: Tensor, eps: float = 1e-8):
+        """
+        verts (m,2) : CCW convex robot footprint vertices in **robot frame**
+        eps         : small constant to avoid div-by-zero
+        """
+        super().__init__()
+
+        V = verts.clone().detach()          # (m,2)
+        m = V.shape[0]
+
+        S  = torch.roll(V, -1, 0) - V                       # (m,2) edge vector
+        LS = (S ** 2).sum(1, keepdim=True) + eps            # (m,1) |S|² + ε
+
+        n  = F.normalize(torch.stack([-S[:, 1], S[:, 0]], 1), dim=1)  # (m,2)
+        c  = -(n * V).sum(-1)                                # (m,)
+
+        # ⇢ fixed footprint caches
+        self.register_buffer("V",  V)        # (m,2)
+        self.register_buffer("S",  S)        # (m,2)
+        self.register_buffer("LS", LS)       # (m,1)
+        self.register_buffer("n",  n)        # (m,2)
+        self.register_buffer("c",  c)
+
+        proj = V @ n.T
+        self.register_buffer("poly_min", proj.amin(0))       # (m,)
+        self.register_buffer("poly_max", proj.amax(0))       # (m,)
+
+        self.inf = 1e12     # a *large* positive number for masking
+
+    @staticmethod
+    def _ray_inside(A_loc: Tensor, B_loc: Tensor, mask: Tensor) -> Tensor:
+        """
+        Odd–even rule (ray-casting) to decide if the point (0,0) lies
+        inside a polygon given by *masked* segments (B,K,E,2).
+
+        Returns:
+            inside  (B,K)  True → (0,0) is inside that cluster
+        """
+        Ay, By = A_loc[..., 1], B_loc[..., 1]
+        Ax, Bx = A_loc[..., 0], B_loc[..., 0]
+
+        # 광선이 edge 와 y 높이 교차하는지
+        crosses = ((Ay > 0) ^ (By > 0))                      # (B,K,E)
+        # 교차점 x 좌표
+        x_int   = Ax + (-Ay) * (Bx - Ax) / (By - Ay + 1e-12)
+        crosses = crosses & (x_int > 0)                      # ray +x
+        crosses = crosses & mask.unsqueeze(0)                # padding 제거
+
+        # 홀짝 판정: odd → inside
+        return (crosses.sum(-1) & 1).bool()                  # (B,K)
 
     def _separation(
         self, A: Tensor, edges: Tensor, points: Tensor, mask: Tensor, point_mask: Tensor

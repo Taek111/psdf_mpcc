@@ -19,7 +19,7 @@ from control.analytic_psdf_casadi import AnalyticPSDFCasADi
 from models import gjk_epa
 from models.dd import DifferentialDriveRectangleGeometry
 from models.geometry_utils import polygon_to_edges
-from models.psdf_wrapper import PSDFV2Wrapper
+from models.psdf_wrapper import PSDFWrapper
 from sim.simulation_mpc import simulation_mpc
 
 
@@ -33,7 +33,7 @@ COMPACT = "psdf_v2_cuda_graph_K17_E4"
 
 
 def make_graph(robot, obstacles, cluster_slots, edge_slots):
-    wrapper = PSDFV2Wrapper(
+    wrapper = PSDFWrapper(
         torch.as_tensor(robot, dtype=torch.float32),
         cluster_slots, edge_slots, device="cuda", use_cuda_graph=True, graph_batch_size=16,
     )

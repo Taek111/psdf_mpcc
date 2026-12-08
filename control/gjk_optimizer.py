@@ -1,5 +1,7 @@
 """MPC with exhaustive CPU GJK/EPA signed-distance queries."""
 
+from __future__ import annotations
+
 from itertools import islice
 from math import cos, sin
 
@@ -87,7 +89,7 @@ class GJKOptimizer(PSDFOptimizer):
         model.name = "differential_drive_gjk"
         return model
 
-    def initialize_ped_model(self, system, obstacles, E_max=100, K_max=20, device="cpu"):
+    def initialize_distance_query(self, system, obstacles, E_max=100, K_max=20, device="cpu"):
         geometry = system._geometry._geometries[0]
         vertices = np.asarray(geometry._region.get_ccw_vertices(), dtype=float)
         if vertices.ndim != 2 or vertices.shape[1] != 2 or len(vertices) < 3:

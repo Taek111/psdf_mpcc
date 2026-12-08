@@ -3,7 +3,6 @@
 import argparse
 import csv
 from functools import wraps
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -25,16 +24,9 @@ MODES = {
 
 
 def use_legacy_snapshot():
-    for name, relative in (
-        ("control.psdf_optimizer", "control/psdf_optimizer.py"),
-        ("models.psdf_wrapper", "models/psdf_wrapper.py"),
-    ):
-        original = ROOT / relative
-        snapshot = RUN_DIR / f"legacy_{original.name}"
-        spec = importlib.util.spec_from_file_location(name, original)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        exec(compile(snapshot.read_bytes(), str(original), "exec"), module.__dict__)
+    from benchmark_runs.maze_psdf_v2_graph_20261205 import legacy_psdf_optimizer
+
+    sys.modules["control.psdf_optimizer"] = legacy_psdf_optimizer
 
 
 def main():
@@ -89,7 +81,7 @@ def main():
     samples = []
     graph_counts = {"queries": 0, "captures": 0, "replays": 0}
     query_s = initial_setup_s = None
-    original_init = PSDFOptimizer.initialize_ped_model
+    original_init = PSDFOptimizer.initialize_distance_query
     original_param = PSDFOptimizerParam.__init__
     original_setup = PSDFOptimizer.setup
     original_solve = PSDFOptimizer.solve_nlp
@@ -159,7 +151,7 @@ def main():
             })
 
     PSDFOptimizerParam.__init__ = initialize_param
-    PSDFOptimizer.initialize_ped_model = initialize_ped
+    PSDFOptimizer.initialize_distance_query = initialize_ped
     PSDFOptimizer.setup = timed_setup
     PSDFOptimizer.solve_nlp = timed_solve
     test_nmpc.simulation_mpc._get_current_psdf_for_logging = staticmethod(lambda *_: np.nan)

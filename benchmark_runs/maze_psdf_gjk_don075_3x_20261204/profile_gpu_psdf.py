@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 from models.dd import DifferentialDriveRectangleGeometry
-from models.psdf_wrapper import psdfWrapper
+from benchmark_runs.maze_psdf_v2_graph_20261205.legacy_psdf_wrapper import psdfWrapper
 from sim.simulation_mpc import simulation_mpc
 
 

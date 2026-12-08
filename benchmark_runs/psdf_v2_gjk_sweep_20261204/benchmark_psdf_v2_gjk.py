@@ -27,7 +27,7 @@ from control.gjk_optimizer import _GJKPoseDistance
 from models.dd import DifferentialDriveRectangleGeometry
 from models.geometry_utils import RectangleRegion
 from models.gjk_epa import signed_distance
-from models.psdf_v2 import PSDF
+from models.psdf import PSDF
 
 
 BATCH_SIZE = 16

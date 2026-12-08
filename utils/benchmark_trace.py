@@ -22,27 +22,38 @@ def _json_value(value):
     raise TypeError(f"Unsupported trace metadata value: {type(value).__name__}")
 
 
-def save_raw_trial_trace(test_sim, outcome):
-    """Save t=0 and integrated true poses before the normal optimizer cleanup."""
+def collect_true_poses(test_sim):
+    """Return the plant's initial and post-integration poses in sample order."""
     robot = getattr(test_sim, "robot", None)
-    context = getattr(test_sim, "benchmark_trace_context", None)
     initial_pose = getattr(test_sim, "initial_pose", None)
-    if robot is None or context is None or initial_pose is None:
-        raise ValueError("Trial ended before its initial pose and geometry were available")
+    if robot is None or initial_pose is None:
+        return np.empty((0, 3), dtype=float)
 
-    controller = robot._controller
-    optimizer = controller._optimizer
-    system_logger = robot._system_logger
-    states = np.asarray(system_logger._xs, dtype=float)
+    logged_states = robot._system_logger._xs
+    states = np.asarray(logged_states, dtype=float)
     if states.size == 0:
         states = np.empty((0, 3), dtype=float)
     else:
-        states = states.reshape(len(system_logger._xs), -1)[:, :3]
-    poses = np.vstack((np.asarray(initial_pose, dtype=float)[:3], states))
+        states = states.reshape(len(logged_states), -1)[:, :3]
+    return np.vstack((np.asarray(initial_pose, dtype=float)[:3], states))
+
+
+def save_raw_trial_trace(test_sim, outcome):
+    """Save t=0 and integrated true poses before the normal optimizer cleanup."""
+    poses = collect_true_poses(test_sim)
+    context = getattr(test_sim, "benchmark_trace_context", None)
+    if not len(poses) or context is None:
+        raise ValueError("Trial ended before its initial pose and geometry were available")
+
+    robot = test_sim.robot
+    initial_pose = poses[0]
+    controller = robot._controller
+    optimizer = controller._optimizer
+    system_logger = robot._system_logger
     inputs = np.asarray(system_logger._us, dtype=float)
     if inputs.size == 0:
         inputs = np.empty((0, int(getattr(optimizer, "nu", None) or 3)), dtype=float)
-    if len(inputs) != len(states):
+    if len(inputs) != len(poses) - 1:
         raise ValueError("Integrated pose and applied-input histories are misaligned")
 
     dt = float(robot._system._dt)

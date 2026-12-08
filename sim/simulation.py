@@ -23,9 +23,10 @@ class System:
 
 
 class Robot:
-    def __init__(self, system):
+    def __init__(self, system, *, record_control_steps=False):
         self._system = system
         self._system_logger = SystemLogger()
+        self.control_steps = [] if record_control_steps else None
 
     def _get_navigation_state(self):
         if hasattr(self._system, "get_true_state"):
@@ -58,16 +59,36 @@ class Robot:
 
     def run_controller(self, obstacles):
         use_debug = self._controller.use_debug
-        start = time.perf_counter() if use_debug else None
+        record_step = self.control_steps is not None
+        start = time.perf_counter() if use_debug or record_step else None
+        error = None
         try:
             self._control_action = self._controller.generate_control_input(
                 self._system, self._global_path, self._local_trajectory, obstacles
             )
+        except BaseException as exc:
+            error = exc
+            raise
         finally:
-            if use_debug:
-                # Optional whole-controller wall time; benchmark timings live
-                # in optimizer.solver_times and cover solve_nlp() only.
-                self._controller_logger._computation_times.append(time.perf_counter() - start)
+            if start is not None:
+                elapsed = time.perf_counter() - start
+                if use_debug:
+                    self._controller_logger._computation_times.append(elapsed)
+                if record_step:
+                    if error is None:
+                        status = self._controller.get_last_solver_status_info()
+                    else:
+                        status = {
+                            "raw_status": f"{type(error).__name__}: {error}",
+                            "status_code": None,
+                            "success": False,
+                        }
+                    self.control_steps.append({
+                        "simulation_time_s": float(self._system._time),
+                        "elapsed_s": elapsed,
+                        "input_returned": error is None,
+                        **status,
+                    })
         self._controller.logging(self._controller_logger)
 
     def run_system(self):
@@ -146,8 +167,17 @@ class SingleAgentSimulation:
             return float("inf")
         return float(np.linalg.norm(current_pos - goal_position[:2], ord=1))
 
-    def run_navigation(self, navigation_time):
-        self._robot.run_global_planner(self._robot._system, self._obstacles, self._goal_position)
+    def run_navigation(self, navigation_time, *, reference_path=None):
+        if reference_path is None:
+            self._robot.run_global_planner(
+                self._robot._system, self._obstacles, self._goal_position
+            )
+        else:
+            path = np.array(reference_path, dtype=float, copy=True)
+            if path.ndim != 2 or path.shape[1] != 2 or len(path) < 2 or not np.isfinite(path).all():
+                raise ValueError("reference_path must contain at least two finite XY points")
+            self._robot._global_path = path
+            self._robot._global_planner_logger._paths.append(path)
         
         print(f"시작 위치: {self._robot._get_navigation_state()[:2]}")
         print(f"목적지: {self._goal_position[:2]}")

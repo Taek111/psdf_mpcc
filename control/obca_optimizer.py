@@ -26,6 +26,7 @@ class OBCAOptimizerParam:
         self.margin_dist = 0.001
         self.safe_dist = 0.5
         self.use_obstacle_cutoff = True
+        self.use_debug = True
         self.terminal_weight = 2.0
         self.vmin, self.vmax = -0.6, 0.6
         self.omegamin, self.omegamax = -1.0, 1.0
@@ -40,6 +41,7 @@ class OBCAOptimizer:
         self.costs = costs
         self.dynamics_opt = dynamics_opt
         self.solver_times = []
+        self.use_debug = True
         self.active_obstacle_count = 0
         self.active_constraint_pair_count = 0
         self.problem_build_count = 0
@@ -299,10 +301,13 @@ class OBCAOptimizer:
             cost += self.costs[cost_name]
         self.opti.minimize(cost)
         option = {"verbose": False, "ipopt.print_level": 0, "print_time": 0}
+        if not self.use_debug:
+            option["ipopt.sb"] = "yes"
         self.opti.solver("ipopt", option)
         self.problem_build_count += 1
 
     def setup(self, param, system, reference_trajectory, obstacles):
+        self.use_debug = getattr(param, "use_debug", True)
         self.set_state(system._state)
         packed_reference = self._pack_reference(param, reference_trajectory)
         selected_pairs = self._collect_constraint_pairs(param, system, obstacles)
@@ -323,5 +328,6 @@ class OBCAOptimizer:
         opt_sol = self.opti.solve()
         solve_time = time.perf_counter() - start_timer
         self.solver_times.append(solve_time)
-        print("solver time: ", solve_time)
+        if self.use_debug:
+            print("solver time: ", solve_time)
         return opt_sol

@@ -19,7 +19,7 @@ from control import gjk_optimizer
 from control.analytic_psdf_casadi import AnalyticPSDFCasADi
 from models.dd import DifferentialDriveRectangleGeometry
 from models.geometry_utils import polygon_to_edges
-from models.psdf_wrapper import PSDFV2Wrapper
+from models.psdf_wrapper import PSDFWrapper
 from sim.simulation_mpc import simulation_mpc
 
 
@@ -31,7 +31,7 @@ WARMUP_CALLS = 16
 
 
 def make_queries(vertices, obstacles, batch_size, gjk):
-    wrapper = PSDFV2Wrapper(
+    wrapper = PSDFWrapper(
         torch.as_tensor(vertices, dtype=torch.float32), K_MAX, E_MAX, device="cuda",
         use_cuda_graph=True, graph_batch_size=batch_size,
     )

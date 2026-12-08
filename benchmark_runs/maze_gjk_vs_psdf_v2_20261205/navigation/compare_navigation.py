@@ -76,7 +76,7 @@ def main():
     slots = {}
     query_s = initial_setup_s = None
     optimizer_class = PSDFOptimizer if use_graph else GJKOptimizer
-    original_init = optimizer_class.initialize_ped_model
+    original_init = optimizer_class.initialize_distance_query
     original_param = PSDFOptimizerParam.__init__
     original_setup = optimizer_class.setup
     original_solve = optimizer_class.solve_nlp
@@ -149,7 +149,7 @@ def main():
             })
 
     PSDFOptimizerParam.__init__ = initialize_param
-    optimizer_class.initialize_ped_model = initialize_ped
+    optimizer_class.initialize_distance_query = initialize_ped
     optimizer_class.setup = timed_setup
     optimizer_class.solve_nlp = timed_solve
     test_nmpc.simulation_mpc._get_current_psdf_for_logging = staticmethod(lambda *_: np.nan)

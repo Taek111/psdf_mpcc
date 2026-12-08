@@ -1415,6 +1415,10 @@ class simulation_mpc:
         path_planner="astar",
         simulation_time=20.0,
         config=None,
+        *,
+        initial_pose=None,
+        reference_path=None,
+        record_control_steps=False,
     ):
         """
         Run MPC test with specified optimizer and dynamics.
@@ -1427,6 +1431,9 @@ class simulation_mpc:
             dynamics_type: Type of dynamics ("differential_drive")
             path_planner: Type of path planner.
             simulation_time: Duration of the simulation.
+            initial_pose: Optional fixed actual start pose, bypassing sampling.
+            reference_path: Optional precomputed global XY reference.
+            record_control_steps: Record each complete control-input invocation.
         """
         requested_optimizer_type = optimizer_type
         optimizer_type = self._resolve_optimizer_variant(optimizer_type)
@@ -1463,7 +1470,7 @@ class simulation_mpc:
         
         if robot_shape == "rectangle":
             vehicle_length = 0.15
-            vehicle_width = 0.127
+            vehicle_width = 0.75
             rectangle_geometry = (config or {}).get("rectangle_geometry", {})
             if not isinstance(rectangle_geometry, dict):
                 raise ValueError("rectangle_geometry must be a mapping")
@@ -1522,10 +1529,15 @@ class simulation_mpc:
             }
 
         # Perturb the true pose before constructing the plant or planning a path.
-        start_pos, self.start_perturbation_info = sample_start_pose(
-            start_pos, geometry_regions, obstacles, grid[0],
-            (config or {}).get("start_perturbation"),
-        )
+        if initial_pose is None:
+            start_pos, self.start_perturbation_info = sample_start_pose(
+                start_pos, geometry_regions, obstacles, grid[0],
+                (config or {}).get("start_perturbation"),
+            )
+        else:
+            start_pos = np.array(initial_pose, dtype=float, copy=True)
+            if start_pos.shape != (3,) or not np.isfinite(start_pos).all():
+                raise ValueError("initial_pose must contain finite [x, y, theta]")
         self.initial_pose = np.asarray(start_pos, dtype=float).copy()
         if self.start_perturbation_info is not None:
             info = self.start_perturbation_info
@@ -1569,9 +1581,7 @@ class simulation_mpc:
                 dynamics=dynamics,
             )
 
-        self.robot = Robot(
-            robot_system
-        )
+        self.robot = Robot(robot_system, record_control_steps=record_control_steps)
         
         # 환경별 적절한 마진 설정
         if maze_type == "parking":
@@ -1641,10 +1651,10 @@ class simulation_mpc:
 
                 optimizer = GJKOptimizer()
             else:
-                self._apply_param_overrides(
-                    opt_param, self._get_config_block(config, "psdf"), "psdf"
-                )
                 optimizer = PSDFOptimizer()
+            self._apply_param_overrides(
+                opt_param, self._get_config_block(config, optimizer_type), optimizer_type
+            )
             optimizer_name = optimizer_type
         elif optimizer_type == "mpcc":
             from control.mpcc_optimizer import MPCCOptimizer, MPCCOptimizerParam
@@ -1866,14 +1876,13 @@ class simulation_mpc:
             optimizer_type in ("mpcc", "cc_mf", "cc_sf", "cc_ecs")
             and controller.use_debug
         ):
-            # Monkey patch the controller to log pose-SDF data and perform obstacle detection
+            # Keep legacy obstacle updates in the control-input call.
             original_generate_control = controller.generate_control_input
             
             def enhanced_generate_control(system, global_path, local_trajectory, obstacles):
                 optimizer_obj = controller._optimizer
 
                 # Perform obstacle detection if available
-                detected_caps = []
                 current_pose = system._state._x
                 if hasattr(optimizer_obj, "update_obstacles_with_detection"):
                     if (hasattr(optimizer_obj, "obstacle_detector")
@@ -1892,6 +1901,12 @@ class simulation_mpc:
                     # PSDF and GJK still rely on this control-loop update.
                     optimizer_obj.update_obstacles(obstacles)
 
+                if not controller.use_debug:
+                    return original_generate_control(
+                        system, global_path, local_trajectory, obstacles
+                    )
+
+                detected_caps = []
                 if (hasattr(optimizer_obj, 'obstacle_detector') and 
                     optimizer_obj.obstacle_detector is not None):
                     current_pose = system._state._x
@@ -1993,7 +2008,9 @@ class simulation_mpc:
             
             controller.generate_control_input = enhanced_generate_control
         
-        self.last_run_outcome = self.sim.run_navigation(simulation_time)
+        self.last_run_outcome = self.sim.run_navigation(
+            simulation_time, reference_path=reference_path,
+        )
         optimizer_runtime_stats = self._collect_optimizer_runtime_stats(self.robot._controller._optimizer)
         if self.last_run_outcome is None:
             self.last_run_outcome = {}
@@ -2017,10 +2034,11 @@ class simulation_mpc:
         # Print performance statistics
         print(f"Using {optimizer_name} optimizer with {dynamics_type} dynamics:")
         solver_times = list(self.robot._controller._optimizer.solver_times)
-        print("median: ", st.median(solver_times))
-        print("std: ", st.stdev(solver_times) if len(solver_times) > 1 else 0.0)
-        print("min: ", min(solver_times))
-        print("max: ", max(solver_times))
+        if solver_times:
+            print("median: ", st.median(solver_times))
+            print("std: ", st.stdev(solver_times) if len(solver_times) > 1 else 0.0)
+            print("min: ", min(solver_times))
+            print("max: ", max(solver_times))
         print("Simulation finished.")
         if self.last_run_outcome is not None:
             print(

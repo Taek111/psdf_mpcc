@@ -248,7 +248,7 @@ class CCECSOptimizer(CCSFOptimizer):
         self.ocp.dims.nh_e = self.obstacle_capacity
         # No idxsh or slack costs: all future obstacle rows are hard.
 
-    def initialize_ped_model(self, system, obstacles, E_max=None, K_max=None, device="cuda"):
+    def initialize_distance_query(self, system, obstacles, E_max=None, K_max=None, device="cuda"):
         device = self._require_cuda_device(device)
         geometries = getattr(getattr(system, "_geometry", None), "_geometries", ())
         if len(geometries) != 1:
@@ -433,7 +433,7 @@ class CCECSOptimizer(CCSFOptimizer):
             self.update_obstacles(obstacles)
             return
         if param.use_obstacle_constraint:
-            self.initialize_ped_model(
+            self.initialize_distance_query(
                 system, obstacles, device=param.augmented_psdf_device
             )
         else:

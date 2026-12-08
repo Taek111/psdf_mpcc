@@ -1,228 +1,256 @@
-# psdf.py
-#
-# Polygon-Set Distance Field (PSDF)
-# ---------------------
-# Computes the signed distance between a **convex** robot footprint
-# and **multiple edge-clusters** (obstacles) in a completely
-# branch-free, differentiable pipeline.
-#
-# Shape convention (PyTorch-style):
-#   K : # clusters (obstacles)          ≲ 32
-#   E : max # edges per cluster         ≲ 64   (pad + mask)
-#   B : # robot poses in a batch        ≲ 128
-#   m : # footprint vertices  (fixed)
-#
-#   A , B   (K,E,2)  : start / end point of every edge
-#   mask     (K,E)   : edge validity   (True = use, False = ignore)
-#   poses      (B,3) : [x, y, θ]  (world frame)
-#
-#   All math is vectorised to   (B,K,E,…)  then
-#       amin(dim=2) → per-cluster SDF
-#       amin(dim=1) → min over all clusters
-#
-# 2025 - Taekwon Ga
+"""Polygon-Set Distance Field with an analytic, tie-aware pose gradient."""
 
+from __future__ import annotations
 
 import torch
-import torch.nn.functional as F
-from torch import nn, Tensor
+from torch import Tensor, nn
+
+
+def _tie_weights(values: Tensor, extremum: Tensor, dim: int) -> Tensor:
+    """Distribute the derivative equally over the equal inputs of one reduction."""
+    tied = values == extremum.unsqueeze(dim)
+    count = tied.sum(dim, keepdim=True, dtype=values.dtype)
+    return tied / count.clamp_min(1)
+
+
+def _minimum_left_weight(left: Tensor, right: Tensor) -> Tensor:
+    return 0.5 * ((left < right).to(left.dtype) + (left <= right).to(left.dtype))
+
+
+def _cross(a: Tensor, b: Tensor) -> Tensor:
+    return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
+
+
+def _edge_geometry(edges: Tensor) -> tuple[Tensor, Tensor]:
+    """Return edge lengths and unit normals, with a zero normal for a point."""
+    length = torch.hypot(edges[..., 0], edges[..., 1])
+    denominator = torch.where(length > 0, length, 1.0)
+    normal = torch.stack((-edges[..., 1], edges[..., 0]), -1) / denominator[..., None]
+    return length, normal
+
+
+def _point_segment(
+    point: Tensor, start: Tensor, end: Tensor, length: Tensor, normal: Tensor
+) -> tuple[Tensor, Tensor]:
+    """Return squared distance and its derivative with respect to the query point."""
+    offset = point - start
+    along = _cross(offset, normal)
+    interior = ((along > 0) & (along < length)).unsqueeze(-1)
+    endpoint_residual = torch.where(along.unsqueeze(-1) > 0, point - end, offset)
+    # Form the perpendicular residual directly to avoid cancellation along the edge.
+    perpendicular = (offset * normal).sum(-1, keepdim=True) * normal
+    residual = torch.where(interior, perpendicular, endpoint_residual)
+    return residual.square().sum(-1), 2.0 * residual
 
 
 class PSDF(nn.Module):
-    r"""Poly-Edge Distance Network (cluster-aware)."""
+    """Return ``(distance[B], pose_gradient[B, 3])`` in world coordinates.
 
-    # --------------------------------------------------------------------- #
-    # construction – identical to the original single-obstacle version
-    # --------------------------------------------------------------------- #
+    The footprint vertices are convex and CCW in the robot body frame.
+    Each obstacle cluster is a closed convex polygon with edge endpoints
+    of shape (K, E, 2) and a validity mask of shape (K, E). Pose columns
+    are x, y, and yaw. Distances are the minimum of the pairwise signed
+    translational distances at the supplied yaw. The pose gradient follows
+    the active features and averages ties within each reduction.
+    An optional ``cluster_mask[K]`` excludes padded clusters from the minimum.
+    """
+
     def __init__(self, verts: Tensor, eps: float = 1e-8):
-        """
-        verts (m,2) : CCW convex robot footprint vertices in **robot frame**
-        eps         : small constant to avoid div-by-zero
-        """
+        """Initialize footprint caches. The legacy eps argument is accepted."""
         super().__init__()
 
-        V = verts.clone().detach()          # (m,2)
-        m = V.shape[0]
+        vertices = verts.clone().detach()
+        ends = torch.roll(vertices, -1, 0)
+        edges = ends - vertices
+        lengths, normals = _edge_geometry(edges)
+        self.register_buffer("V", vertices)
+        self.register_buffer("S", edges)
+        self.register_buffer("LS", edges.square().sum(-1, keepdim=True))
+        self.register_buffer("n", normals)
+        self.register_buffer("c", -(normals * vertices).sum(-1))
+        self.register_buffer("_ends", ends, persistent=False)
+        self.register_buffer("_lengths", lengths, persistent=False)
 
-        S  = torch.roll(V, -1, 0) - V                       # (m,2) edge vector
-        LS = (S ** 2).sum(1, keepdim=True) + eps            # (m,1) |S|² + ε
+        projections = vertices @ normals.T
+        self.register_buffer("poly_min", projections.amin(0))
+        self.register_buffer("poly_max", projections.amax(0))
 
-        n  = F.normalize(torch.stack([-S[:, 1], S[:, 0]], 1), dim=1)  # (m,2)
-        c  = -(n * V).sum(-1)                                # (m,)
+    def _separation(
+        self,
+        A: Tensor,
+        B: Tensor,
+        lengths: Tensor,
+        normals: Tensor,
+        points: Tensor,
+        mask: Tensor,
+        point_mask: Tensor,
+    ) -> tuple[Tensor, Tensor]:
+        vertices = self.V.view(1, 1, 1, -1, 2)
+        robot_sq, robot_grad = _point_segment(
+            vertices, A.unsqueeze(3), B.unsqueeze(3), lengths[..., None], normals.unsqueeze(3)
+        )
+        edge_valid = mask[None, :, :, None]
+        robot_sq = robot_sq.masked_fill(~edge_valid, torch.inf)
+        per_vertex = robot_sq.amin(2)
+        robot_min = per_vertex.amin(2)
+        robot_weights = _tie_weights(robot_sq, per_vertex, 2)
+        robot_weights = robot_weights.masked_fill(~edge_valid, 0.0)
+        vertex_grad = (robot_grad * robot_weights.unsqueeze(-1)).sum(2)
+        vertex_grad = vertex_grad * _tie_weights(per_vertex, robot_min, 2).unsqueeze(-1)
+        robot_pose_grad = torch.cat(
+            (vertex_grad.sum(2), _cross(self.V, vertex_grad).sum(2, keepdim=True)), -1
+        )
 
-        # ⇢ fixed footprint caches
-        self.register_buffer("V",  V)        # (m,2)
-        self.register_buffer("S",  S)        # (m,2)
-        self.register_buffer("LS", LS)       # (m,1)
-        self.register_buffer("n",  n)        # (m,2)
-        self.register_buffer("c",  c)
+        obstacle_sq, obstacle_grad = _point_segment(
+            points.unsqueeze(3),
+            vertices,
+            self._ends.view(1, 1, 1, -1, 2),
+            self._lengths.view(1, 1, 1, -1),
+            self.n.view(1, 1, 1, -1, 2),
+        )
+        point_valid = point_mask[None, :, :, None]
+        obstacle_sq = obstacle_sq.masked_fill(~point_valid, torch.inf)
+        per_point = obstacle_sq.amin(3)
+        obstacle_min = per_point.amin(2)
+        obstacle_weights = _tie_weights(obstacle_sq, per_point, 3)
+        obstacle_weights = obstacle_weights.masked_fill(~point_valid, 0.0)
+        # Moving the robot moves obstacle points in the opposite direction
+        # in its body frame. Heading acts about the corresponding query point.
+        point_grad = -(obstacle_grad * obstacle_weights.unsqueeze(-1)).sum(3)
+        point_grad = point_grad * _tie_weights(per_point, obstacle_min, 2).unsqueeze(-1)
+        obstacle_pose_grad = torch.cat(
+            (point_grad.sum(2), _cross(points, point_grad).sum(2, keepdim=True)), -1
+        )
 
-        proj = V @ n.T
-        self.register_buffer("poly_min", proj.amin(0))       # (m,)
-        self.register_buffer("poly_max", proj.amax(0))       # (m,)
+        distance_sq = torch.minimum(robot_min, obstacle_min)
+        distance = distance_sq.sqrt()
+        left = _minimum_left_weight(robot_min, obstacle_min)
+        grad_sq = (
+            left.unsqueeze(-1) * robot_pose_grad
+            + (1 - left).unsqueeze(-1) * obstacle_pose_grad
+        )
+        positive = distance > 0
+        scale = 0.5 * positive / torch.where(positive, distance, 1.0)
+        return distance, grad_sq * scale.unsqueeze(-1)
 
-        self.inf = 1e12     # a *large* positive number for masking
+    def _penetration(
+        self,
+        A: Tensor,
+        axes: Tensor,
+        axis_valid: Tensor,
+        points: Tensor,
+        mask: Tensor,
+        point_mask: Tensor,
+    ) -> tuple[Tensor, Tensor]:
+        # SAT axes attached to the robot. The average of the tied endpoints
+        # suffices because projection yaw derivatives are linear in position.
+        point_valid = point_mask[None, :, :, None]
+        projections = points @ self.n.T
+        low_values = projections.masked_fill(~point_valid, torch.inf)
+        high_values = projections.masked_fill(~point_valid, -torch.inf)
+        low = low_values.amin(2)
+        high = high_values.amax(2)
+        poly_left = high - self.poly_min
+        poly_right = self.poly_max - low
+        overlap_poly = torch.minimum(poly_left, poly_right).masked_fill(
+            self._lengths == 0, torch.inf
+        )
+        low_weights = _tie_weights(low_values, low, 2).masked_fill(~point_valid, 0.0)
+        high_weights = _tie_weights(high_values, high, 2).masked_fill(~point_valid, 0.0)
+        low_points = low_weights.transpose(-1, -2) @ points
+        high_points = high_weights.transpose(-1, -2) @ points
+        poly_mix = _minimum_left_weight(poly_left, poly_right)
+        poly_xy = (1 - 2 * poly_mix).unsqueeze(-1) * self.n
+        poly_yaw = (
+            poly_mix * _cross(self.n, high_points)
+            + (1 - poly_mix) * _cross(low_points, self.n)
+        )
 
-    # --------------------------------------------------------------------- #
-    # helper : point → segment squared distance       (broadcast-friendly)
-    # --------------------------------------------------------------------- #
-    @staticmethod
-    def _p2seg_sq(P: Tensor, A: Tensor, v: Tensor, vL2: Tensor) -> Tensor:
-        """
-        Squared distance from point(s) *P* to segment(A, A+v).
-        Shapes broadcast as long as the trailing “…,2” match.
-        """
-        u = ((P - A) * v).sum(-1) / vL2.squeeze(-1).clamp_min(1e-12)   # ∈ℝ
-        t = u.clamp(0, 1)[..., None]                                    # Lerped 0–1
-        Q = A + t * v
-        return (P - Q).pow(2).sum(-1)                                   # dist²
+        # SAT axes attached to obstacle edges. On each such axis all obstacle
+        # endpoints have the same translation derivative and zero yaw derivative:
+        # the endpoint and the axis rotate together. No pairwise Jacobian is needed.
+        projections = axes @ self.V.T
+        low_values = projections.masked_fill(~axis_valid.unsqueeze(-1), torch.inf)
+        high_values = projections.masked_fill(~axis_valid.unsqueeze(-1), -torch.inf)
+        robot_low = low_values.amin(-1)
+        robot_high = high_values.amax(-1)
+        all_projections = (axes.unsqueeze(3) * A.unsqueeze(2)).sum(-1)
+        projection_valid = mask[None, :, None, :]
+        obstacle_low = all_projections.masked_fill(~projection_valid, torch.inf).amin(-1)
+        obstacle_high = all_projections.masked_fill(~projection_valid, -torch.inf).amax(-1)
+        seg_left = obstacle_high - robot_low
+        seg_right = robot_high - obstacle_low
+        overlap_seg = torch.minimum(seg_left, seg_right).masked_fill(~axis_valid, torch.inf)
+        low_vertices = _tie_weights(low_values, robot_low, -1) @ self.V
+        high_vertices = _tie_weights(high_values, robot_high, -1) @ self.V
+        seg_mix = _minimum_left_weight(seg_left, seg_right)
+        seg_xy = (1 - 2 * seg_mix).unsqueeze(-1) * axes
+        seg_yaw = (
+            (1 - seg_mix) * _cross(high_vertices, axes)
+            - seg_mix * _cross(low_vertices, axes)
+        )
 
+        overlaps = torch.cat((overlap_poly, overlap_seg), 2)
+        least_overlap = overlaps.amin(2)
+        weights = _tie_weights(overlaps, least_overlap, 2)
+        poly_weights, seg_weights = weights.split((self.V.size(0), A.size(2)), dim=2)
+        seg_weights = seg_weights.masked_fill(~axis_valid, 0.0)
+        xy = (
+            (poly_weights.unsqueeze(-1) * poly_xy).sum(2)
+            + (seg_weights.unsqueeze(-1) * seg_xy).sum(2)
+        )
+        yaw = (poly_weights * poly_yaw).sum(2) + (seg_weights * seg_yaw).sum(2)
+        return least_overlap, torch.cat((xy, yaw.unsqueeze(-1)), -1)
 
-    @staticmethod
-    def _ray_inside(A_loc: Tensor, B_loc: Tensor, mask: Tensor) -> Tensor:
-        """
-        Odd–even rule (ray-casting) to decide if the point (0,0) lies
-        inside a polygon given by *masked* segments (B,K,E,2).
-
-        Returns:
-            inside  (B,K)  True → (0,0) is inside that cluster
-        """
-        Ay, By = A_loc[..., 1], B_loc[..., 1]
-        Ax, Bx = A_loc[..., 0], B_loc[..., 0]
-
-        # 광선이 edge 와 y 높이 교차하는지
-        crosses = ((Ay > 0) ^ (By > 0))                      # (B,K,E)
-        # 교차점 x 좌표
-        x_int   = Ax + (-Ay) * (Bx - Ax) / (By - Ay + 1e-12)
-        crosses = crosses & (x_int > 0)                      # ray +x
-        crosses = crosses & mask.unsqueeze(0)                # padding 제거
-
-        # 홀짝 판정: odd → inside
-        return (crosses.sum(-1) & 1).bool()                  # (B,K)
-    # --------------------------------------------------------------------- #
-    # forward
-    # --------------------------------------------------------------------- #
+    @torch.no_grad()
     def forward(
         self,
-        A: Tensor,               # (K,E,2)
-        B: Tensor,               # (K,E,2)
-        mask: Tensor,            # (K,E)   (bool)
-        poses: Tensor,           # (B,3)
-    ) -> Tensor:                 # →  (B,)  signed distance
-        Bsz, K, E = poses.size(0), *A.shape[:2]
-        m = self.V.size(0)
-
-        # 1) world → robot-local transform for every pose ------------------
+        A: Tensor,
+        B: Tensor,
+        mask: Tensor,
+        poses: Tensor,
+        *,
+        cluster_mask: Tensor | None = None,
+    ) -> tuple[Tensor, Tensor]:
+        batch, clusters, edges = poses.size(0), *A.shape[:2]
         cos, sin = poses[:, 2].cos(), poses[:, 2].sin()
-        R = torch.stack([torch.stack([cos, sin], 1),
-                         torch.stack([-sin,  cos], 1)], 1)          # (B,2,2)
+        rotation = torch.stack((torch.stack((cos, sin), 1), torch.stack((-sin, cos), 1)), 1)
+        xy = poses[:, :2].view(batch, 1, 1, 2)
+        axes = rotation.transpose(1, 2)
+        if cluster_mask is not None:
+            mask = mask & cluster_mask[:, None]
+        valid = mask[None, :, :, None]
+        A_rel = (A.unsqueeze(0) - xy).masked_fill(~valid, 0.0).view(batch, -1, 2)
+        A_loc = torch.bmm(A_rel, axes).view(batch, clusters, edges, 2)
+        B_rel = (B.unsqueeze(0) - xy).masked_fill(~valid, 0.0).view(batch, -1, 2)
+        B_loc = torch.bmm(B_rel, axes).view(batch, clusters, edges, 2)
+        # Form geometry in world coordinates before rotation so short edges
+        # retain their direction even when transformed endpoints nearly coincide.
+        edge_lengths, edge_normals = _edge_geometry((B - A).masked_fill(~mask[..., None], 0.0))
+        normals_flat = edge_normals.view(1, -1, 2).expand(batch, -1, -1)
+        normals_loc = torch.bmm(normals_flat, axes).view(batch, clusters, edges, 2)
+        points = torch.cat((A_loc, B_loc), 2)
+        point_mask = torch.cat((mask, mask), 1)
 
-        # translate
-        A_rel = A.unsqueeze(0) - poses[:, :2].view(Bsz, 1, 1, 2)   # (B,K,E,2)
-        B_rel = B.unsqueeze(0) - poses[:, :2].view(Bsz, 1, 1, 2)
-        # rotate – flatten (K·E) for efficient bmm then reshape back
-        A_loc = torch.bmm(
-            A_rel.view(Bsz, -1, 2), R.transpose(1, 2)
-        ).view(Bsz, K, E, 2)
-        B_loc = torch.bmm(
-            B_rel.view(Bsz, -1, 2), R.transpose(1, 2)
-        ).view(Bsz, K, E, 2)
-        A_loc_masked = A_loc.masked_fill(~mask.unsqueeze(0).unsqueeze(-1), self.inf)
-        B_loc_masked = B_loc.masked_fill(~mask.unsqueeze(0).unsqueeze(-1), self.inf)
-        v_obs  = B_loc - A_loc                         # (B,K,E,2)
-        L2_obs = (v_obs ** 2).sum(-1, keepdim=True) + 1e-8   # (B,K,E,1)
-
-        # ------------------- distance part (separation) ------------------- #
-        P_v = self.V.view(1, 1, 1, m, 2)                        # (1,1,1,m,2)
-
-        d_v_sq = self._p2seg_sq(
-            P_v,
-            A_loc.unsqueeze(3),       # (B,K,E,1,2)
-            v_obs.unsqueeze(3),       # (B,K,E,1,2)
-            L2_obs.unsqueeze(3),      # (B,K,E,1,1)
-        )                             # → (B,K,E,m)
-
-        # mask padded edges
-        d_v_sq = d_v_sq.masked_fill(~mask.unsqueeze(0).unsqueeze(-1), self.inf)
-        d_v_sq = d_v_sq.amin(2).amin(2)                       # (B,K)
-
-        # obstacle end-points  → footprint edges -------------
-        Pts   = torch.cat([A_loc, B_loc], 2)                  # (B,K,2E,2)
-        mask2 = torch.cat([mask, mask], dim=1)          # (K, 2E)
-        d_e_sq = self._p2seg_sq(
-            Pts.unsqueeze(3),                                 # (B,K,2E,1,2)
-            self.V.view(1, 1, 1, m, 2),                       # (1,1,1,m,2)
-            self.S.view(1, 1, 1, m, 2),                       # (1,1,1,m,2)
-            self.LS.view(1, 1, 1, m, 1),                      # (1,1,1,m,1)
-        )                                                     # → (B,K,2E,m)
-
-        d_e_sq = d_e_sq.masked_fill(~mask2.unsqueeze(0).unsqueeze(-1), self.inf)
-        d_e_sq = d_e_sq.amin(3).amin(2)                       # (B,K)
-
-        sep_dist = torch.minimum(d_v_sq, d_e_sq).clamp_min(1e-12).sqrt()  # (B,K)
-        # beta = 50.0
-        # sep_dist = -torch.logsumexp(
-        #     -beta * sep_dist.unsqueeze(1).clamp_min(1e-12),  # (B,1,K)
-        #     2
-        # ) / beta                                            # (B,K)        
-
-        # ------------------- overlap part (penetration) ------------------- #
-        # (a) polygon-edge normals ----------------------------------------
-        ends_proj = (Pts @ self.n.T)                          # (B,K,2E,m)
-
-        mask_proj = mask2.unsqueeze(0).unsqueeze(-1)          # (1,K,2E,1)
-        
-        ends_min = ends_proj.masked_fill(~mask_proj, self.inf).amin(2)  # (B,K,m)
-        ends_max = ends_proj.masked_fill(~mask_proj, -self.inf).amax(2)  # (B,K,m)
-        ov_poly = torch.minimum(
-            ends_max - self.poly_min,                         # (B,K,m)
-            self.poly_max - ends_min,                         # (B,K,m)
-        )                                                     # (B,K,m)
-
-        # (b) segment normals -------------------------------------------------
-        edge_mask = mask.unsqueeze(0)                             # (1,K,E)  True=valid
-
-        # 1) n_seg 계산 (invalid edge의 v=0 => n_seg=0) 그대로 OK
-        v_obs_masked = v_obs.masked_fill(~edge_mask.unsqueeze(-1), 0.0)
-        n_seg = F.normalize(
-            torch.stack([-v_obs_masked[..., 1], v_obs_masked[..., 0]], -1),
-            dim=-1, eps=1e-12)                                    # (B,K,E,2)
-        
-        # 2) 로봇 폴리곤 투영 (poly_min_seg / poly_max_seg) – 기존 그대로
-        proj_poly_seg = (n_seg @ self.V.T)                        # (B,K,E,m)
-        proj_poly_seg_masked = proj_poly_seg.masked_fill(~edge_mask.unsqueeze(-1),  self.inf)
-        poly_min_seg = proj_poly_seg_masked.amin(-1)   # +∞  (무효축)
-        proj_poly_seg_masked = proj_poly_seg.masked_fill(~edge_mask.unsqueeze(-1), -self.inf)
-        poly_max_seg = proj_poly_seg_masked.amax(-1)   # -∞  (무효축)
-        
-       # 3) **클러스터 전체 정점** 투영
-
-        mask_all  = mask.unsqueeze(0).unsqueeze(2)              # (1,K,1,2E)
-
-        proj_all  = (n_seg.unsqueeze(3) * A_loc_masked.unsqueeze(2)).sum(-1)  # (B,K,E,E)
-        seg_min = proj_all.masked_fill(~mask_all,  self.inf).amin(-1)    # (B,K,E)
-        seg_max = proj_all.masked_fill(~mask_all, -self.inf).amax(-1)    # (B,K,E)
-       
-        # 4) SAT overlap on segment normals
-        ov_seg = torch.minimum(seg_max - poly_min_seg,
-                            poly_max_seg - seg_min)            # (B,K,E)
-        ov_seg = ov_seg.masked_fill(~edge_mask, self.inf)
-        
-        # (c) aggregate ----------------------------------------------------
-    
-        all_ov   = torch.cat([ov_poly, ov_seg], dim=2)        # (B,K,m+E)
-        
-        eps_sat = 1e-6  
-        separated = (all_ov < -eps_sat).any(2)                     # (B,K) 
-        separated_poly = (ov_poly < -eps_sat).any(2)               # (B,K)
-        separated_seg  = (ov_seg  < -eps_sat).any(2)               # (B,K)
-        
-        # Exact SAT penetration depth: minimum overlap over all axes.
-        penetration = all_ov.amin(dim=2).clamp_min(0.0)       # (B,K)
-
-        inside = self._ray_inside(A_loc, B_loc, mask)     # (B,K)
-        separated  = separated & (~inside)
-
-        signed_cluster = torch.where(separated, sep_dist, torch.where(inside, -sep_dist, -penetration)) # (B,K)                                                  # (B,K)
-        # final: min over K clusters ----------------------------
-        return signed_cluster.amin(1)                         # (B,)
+        distance, distance_grad = self._separation(
+            A_loc, B_loc, edge_lengths, normals_loc, points, mask, point_mask
+        )
+        overlap, overlap_grad = self._penetration(
+            A_loc, normals_loc, edge_lengths > 0, points, mask, point_mask
+        )
+        separated = overlap < 0
+        per_cluster = torch.where(separated, distance, -overlap)
+        per_cluster_grad = torch.where(separated[..., None], distance_grad, -overlap_grad)
+        valid_clusters = mask.any(1)
+        per_cluster = per_cluster.masked_fill(~valid_clusters, torch.inf)
+        per_cluster_grad = per_cluster_grad.masked_fill(~valid_clusters[:, None], 0.0)
+        signed_distance = per_cluster.amin(1)
+        weights = _tie_weights(per_cluster, signed_distance, 1)
+        body_grad = (weights.unsqueeze(-1) * per_cluster_grad).sum(1)
+        world_xy = torch.bmm(body_grad[:, None, :2], rotation).squeeze(1)
+        gradient = torch.cat((world_xy, body_grad[:, 2:]), -1)
+        # Keep the direct evaluator's legacy fallback for clusters without edges.
+        empty = ~valid_clusters.any()
+        if cluster_mask is not None:
+            empty = empty & cluster_mask.any()
+        return signed_distance.masked_fill(empty, 1e6), gradient

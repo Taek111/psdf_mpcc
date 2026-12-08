@@ -52,7 +52,7 @@ def main():
 
     samples = []
     query_s = initial_setup_s = None
-    original_init = PSDFOptimizer.initialize_ped_model
+    original_init = PSDFOptimizer.initialize_distance_query
     original_param_init = PSDFOptimizerParam.__init__
     original_setup = PSDFOptimizer.setup
     original_solve = PSDFOptimizer.solve_nlp
@@ -103,7 +103,7 @@ def main():
                 "acados_status": int(self.solver.status) if recorded else None,
             })
 
-    PSDFOptimizer.initialize_ped_model = initialize_gpu
+    PSDFOptimizer.initialize_distance_query = initialize_gpu
     PSDFOptimizerParam.__init__ = initialize_param
     PSDFOptimizer.setup = timed_setup
     PSDFOptimizer.solve_nlp = timed_solve

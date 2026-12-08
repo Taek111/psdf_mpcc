@@ -69,7 +69,7 @@ def main():
     pending = {}
     backend = None
     query_start = jacobian_end = inner_end = forward_start = 0.0
-    original_init = PSDFOptimizer.initialize_ped_model
+    original_init = PSDFOptimizer.initialize_distance_query
     original_param_init = PSDFOptimizerParam.__init__
     original_solve_nlp = PSDFOptimizer.solve_nlp
     native_stats = ("time_tot", "time_lin", "time_qp", "time_qp_solver_call")
@@ -214,7 +214,7 @@ def main():
             return result
         return wrapped
 
-    PSDFOptimizer.initialize_ped_model = initialize_gpu
+    PSDFOptimizer.initialize_distance_query = initialize_gpu
     PSDFOptimizerParam.__init__ = initialize_param
     PSDFOptimizer.setup = measure_pending(PSDFOptimizer.setup, "setup_before_solve_s")
     PSDFOptimizer.update_obstacles = measure_pending(PSDFOptimizer.update_obstacles, "obstacle_update_before_solve_s")

@@ -719,7 +719,7 @@ class MPCCOptimizer(AcadosCodegenMixin):
             if getattr(param, "use_debug", False):
                 print("Setting up MPCC optimizer...")
             if use_obstacle_constraint:
-                self.initialize_ped_model(system, obstacles, E_max=100, K_max=20, device="cuda")
+                self.initialize_distance_query(system, obstacles, E_max=100, K_max=20, device="cuda")
             else:
                 self.psdf_wrapper = None
                 self.ped_model = None
@@ -842,7 +842,7 @@ class MPCCOptimizer(AcadosCodegenMixin):
 
         return AcadosSolution(self.solver, self.N, self.variables)
 
-    def initialize_ped_model(self, system, obstacles, E_max=100, K_max=20, device="cuda"):
+    def initialize_distance_query(self, system, obstacles, E_max=100, K_max=20, device="cuda"):
         self.device = device = self._require_cuda_device(device)
         if not hasattr(system, "_geometry"):
             raise ValueError("System must have _geometry attribute")

@@ -50,6 +50,7 @@ class PSDFOptimizerParam:
 
         self.device = "cpu"
         self.use_cuda_graph = False
+        self.use_debug = True
 
         # Reuse code only within this optimizer's temporary workspace.
         # Cleanup removes it; separate experiments never share build artifacts.
@@ -76,6 +77,10 @@ class PSDFOptimizer(AcadosCodegenMixin):
         
         # Local window obstacle detector
         self.obstacle_detector = None
+
+    @property
+    def use_debug(self):
+        return bool(getattr(getattr(self, "param", None), "use_debug", True))
         
     def cleanup(self, purge_codegen=False):
         """Release the solver and its temporary build, then reset state.
@@ -247,7 +252,8 @@ class PSDFOptimizer(AcadosCodegenMixin):
         build_signature = self._compute_build_signature()
 
         if reuse_codegen and self._can_reuse_codegen(build_signature):
-            print(f"Reusing cached acados {self._codegen_name.upper()} build artifacts (no recompile).")
+            if self.use_debug:
+                print(f"Reusing cached acados {self._codegen_name.upper()} build artifacts (no recompile).")
             self.solver = AcadosOcpSolver(
                 None,
                 json_file=self.json_filename,
@@ -255,10 +261,9 @@ class PSDFOptimizer(AcadosCodegenMixin):
                 build=False,
             )
         else:
-            if reuse_codegen:
-                print(f"acados {self._codegen_name.upper()} cache miss or source/config changed: rebuilding.")
-            else:
-                print(f"acados {self._codegen_name.upper()} codegen cache disabled: rebuilding.")
+            if self.use_debug:
+                reason = "cache miss or source/config changed" if reuse_codegen else "codegen cache disabled"
+                print(f"acados {self._codegen_name.upper()} {reason}: rebuilding.")
             self.solver = AcadosOcpSolver(self.ocp, json_file=self.json_filename)
             if reuse_codegen:
                 self._write_codegen_meta(build_signature)
@@ -321,7 +326,6 @@ class PSDFOptimizer(AcadosCodegenMixin):
             "control/psdf_optimizer.py": os.path.abspath(__file__),
             "control/analytic_psdf_casadi.py": os.path.join(project_root, "control", "analytic_psdf_casadi.py"),
             "models/psdf_wrapper.py": os.path.join(project_root, "models", "psdf_wrapper.py"),
-            "models/psdf_v2.py": os.path.join(project_root, "models", "psdf_v2.py"),
             "models/psdf.py": os.path.join(project_root, "models", "psdf.py"),
         }
         file_hashes = {k: self._hash_file(v) for k, v in tracked_files.items()}
@@ -389,13 +393,13 @@ class PSDFOptimizer(AcadosCodegenMixin):
                 all_clusters_A.append(edgesA)
                 all_clusters_B.append(edgesB)
 
-            # Update psdfWrapper with all clusters
+            # Update the PSDF wrapper with all clusters
             if len(all_clusters_A) <= self.psdf_wrapper.K_max:
                 self.psdf_wrapper.update_edge_clusters(all_clusters_A, all_clusters_B)
             else:
                 # Use only first K_max clusters
                 self.psdf_wrapper.update_edge_clusters(all_clusters_A[:self.psdf_wrapper.K_max], all_clusters_B[:self.psdf_wrapper.K_max])
-        else:
+        elif self._is_initialized and self.use_debug:
             print("Warning: PSDF wrapper not initialized, skipping obstacle update")                
 
     def add_obstacle_avoidance_constraint(self, param, system, obstacles_geo):
@@ -455,10 +459,11 @@ class PSDFOptimizer(AcadosCodegenMixin):
                 self.ocp.cost.zl = np.zeros(ns)
                 self.ocp.cost.zu = np.zeros(ns)
 
-                print(f"Obstacle avoidance constraint softened with slack weight = {slack_w}")
-            else:
+                if self.use_debug:
+                    print(f"Obstacle avoidance constraint softened with slack weight = {slack_w}")
+            elif self.use_debug:
                 print(f"Added HARD obstacle avoidance constraint with d_safe = {param.d_safe}")
-        else:
+        elif self.use_debug:
             print("Warning: PED model not initialized, skipping obstacle avoidance constraint")
 
     def add_warm_start(self, param, system):
@@ -471,7 +476,8 @@ class PSDFOptimizer(AcadosCodegenMixin):
             x_ws, u_ws = system._dynamics.nominal_safe_controller(
                 self.state._x, 0.1, self.state._u[0], -1.0, 1.0
             )
-            print("x_ws, u_ws :", x_ws, u_ws)
+            if self.use_debug:
+                print("x_ws, u_ws :", x_ws, u_ws)
             
             # Set warm start for all horizons
             for i in range(self.N):
@@ -484,7 +490,8 @@ class PSDFOptimizer(AcadosCodegenMixin):
             self.solver.set(self.N, "x", x_ws)
             
         except Exception as e:
-            print(f"Error in warm start: {e}")
+            if self.use_debug:
+                print(f"Error in warm start: {e}")
 
     def setup(self, param, system, reference_trajectory, obstacles):
         """Setup the complete optimization problem"""
@@ -492,10 +499,11 @@ class PSDFOptimizer(AcadosCodegenMixin):
         self.set_state(system._state)
 
         if not self._is_initialized:
-            print(f"Setting up {self._codegen_name.upper()} optimizer...")
+            if self.use_debug:
+                print(f"Setting up {self._codegen_name.upper()} optimizer...")
             # Setup the OCP Problem
             self.setup_ocp(param, reference_trajectory)
-            self.initialize_ped_model(
+            self.initialize_distance_query(
                 system, obstacles, E_max=100, device=getattr(param, "device", "cpu")
             )
 
@@ -538,20 +546,18 @@ class PSDFOptimizer(AcadosCodegenMixin):
         
         # Record solver time
         self.solver_times.append(solve_time)
-        print("solver time: ", solve_time)
-        
-        if status != 0:
-            # Return the solver status through AcadosSolution so the shared
-            # trial failure checker can enforce the consecutive-failure limit.
-            print(f"{self._codegen_name.upper()} acados solver failed with status {status}")
+        if self.use_debug:
+            print("solver time: ", solve_time)
+            if status != 0:
+                print(f"{self._codegen_name.upper()} acados solver failed with status {status}")
             
         
         return AcadosSolution(self.solver, self.N, self.variables)
 
 
-    def initialize_ped_model(self, system, obstacles, E_max=100, K_max = 20, device="cpu"):
+    def initialize_distance_query(self, system, obstacles, E_max=100, K_max = 20, device="cpu"):
         """
-        Initialize the PSDF v2 evaluator and its first-order CasADi bridge.
+        Initialize the exact PSDF evaluator and its first-order CasADi bridge.
         
         Args:
             system: robot system with geometry
@@ -562,7 +568,7 @@ class PSDFOptimizer(AcadosCodegenMixin):
         """
         import torch
         from control.analytic_psdf_casadi import AnalyticPSDFCasADi
-        from models.psdf_wrapper import PSDFV2Wrapper
+        from models.psdf_wrapper import PSDFWrapper
 
         self.device = device
         param = getattr(self, "param", None)
@@ -571,8 +577,9 @@ class PSDFOptimizer(AcadosCodegenMixin):
             geometry = system._geometry._geometries[0]  # Get the first geometry
             vertices = geometry._region.get_ccw_vertices() # Get vertices in counter-clockwise order
             
-            print(f"vertices.shape: {vertices.shape}")
-            self.psdf_wrapper = PSDFV2Wrapper(
+            if self.use_debug:
+                print(f"vertices.shape: {vertices.shape}")
+            self.psdf_wrapper = PSDFWrapper(
                 verts=torch.tensor(vertices, dtype=torch.float32, device=device),
                 E_max=E_max,
                 K_max=K_max,
@@ -581,7 +588,8 @@ class PSDFOptimizer(AcadosCodegenMixin):
                 graph_batch_size=self.N + 1 if self.N is not None else None,
             )
             
-            print(f"PSDF v2 wrapper initialized with vertices shape: {vertices.shape}")
+            if self.use_debug:
+                print(f"PSDF wrapper initialized with vertices shape: {vertices.shape}")
             
         else:
             raise ValueError("System must have _geometry attribute")
@@ -613,6 +621,9 @@ class AcadosSolution:
     def get_input_trajectory(self):
         """Get the optimized input trajectory"""
         return self.value("u")
+
+    def get_first_input(self):
+        return self.solver.get(0, "u")
     
     def stats(self):
         """Get solver statistics"""

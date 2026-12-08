@@ -28,6 +28,7 @@ class NmpcDcbfOptimizerParam:
         self.omegamin, self.omegamax = -1.0, 1.0
         self.safe_dist = 0.5
         self.use_obstacle_cutoff = True
+        self.use_debug = True
 
 
 class NmpcDbcfOptimizer:
@@ -37,6 +38,7 @@ class NmpcDbcfOptimizer:
         self.costs = costs
         self.dynamics_opt = dynamics_opt
         self.solver_times = []
+        self.use_debug = True
         self.parameters = {}
         self._distance_query = None
         self._problem_cache_key = None
@@ -282,10 +284,13 @@ class NmpcDbcfOptimizer:
         self.add_obstacle_avoidance_constraint(param, None, None, selected_pairs=selected_pairs)
         self.opti.minimize(sum(self.costs.values()))
         option = {"verbose": False, "ipopt.print_level": 0, "print_time": 0}
+        if not self.use_debug:
+            option["ipopt.sb"] = "yes"
         self.opti.solver("ipopt", option)
         self.problem_build_count += 1
 
     def setup(self, param, system, reference_trajectory, obstacles):
+        self.use_debug = getattr(param, "use_debug", True)
         self.set_state(system._state)
         reference = np.asarray(reference_trajectory, dtype=float)
         if reference.ndim != 2 or reference.shape[0] < param.horizon or reference.shape[1] < 3:
@@ -315,5 +320,6 @@ class NmpcDbcfOptimizer:
         opt_sol = self.opti.solve()
         solve_time = time.perf_counter() - start_timer
         self.solver_times.append(solve_time)
-        print("solver time: ", solve_time)
+        if self.use_debug:
+            print("solver time: ", solve_time)
         return opt_sol

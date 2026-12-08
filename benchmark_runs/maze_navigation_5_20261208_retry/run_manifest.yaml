@@ -1,0 +1,308 @@
+created_at_utc: '2026-12-08T06:37:20.413056+00:00'
+source:
+  commit: 76708f14c54b664ec1dbd15fed492a3c16390288
+  working_tree_status: "M control/cc_ecs_optimizer.py\n M control/cc_sf_optimizer.py\n\
+    \ M control/dcbf_optimizer.py\n M control/gjk_optimizer.py\n M control/mpcc_optimizer.py\n\
+    \ M control/obca_optimizer.py\n M control/psdf_optimizer.py\n M models/gjk_epa.py\n\
+    \ M models/psdf.py\n D models/psdf_v2.py\n M models/psdf_wrapper.py\n M sim/simulation.py\n\
+    \ M sim/simulation_mpc.py\n M utils/benchmark_trace.py\n?? benchmark_psdf-mpc_maze_navigation.py\n\
+    ?? docs/maze_controller_benchmark.md"
+  runner_sha256: 9f0aa4c301ce1ade613ac7c46caccba53b7c62165679a8bc9d30d8c9fabf6004
+environment:
+  platform: Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.29
+  python: "3.8.10 (default, Mar 18 2025, 20:04:55) \n[GCC 9.4.0]"
+  numpy: 1.24.4
+  torch: 2.4.1+cu118
+  casadi: 3.7.1
+  acados_template_path: /home/taek111/projects/acados/interfaces/acados_template/acados_template/acados_ocp_solver.py
+  cpu_count: 12
+  torch_threads: 6
+  cuda_build: '11.8'
+  cuda_device: cuda:0
+  gpu_name: NVIDIA GeForce GTX 1660 SUPER
+  variables:
+    ACADOS_SOURCE_DIR: /home/taek111/projects/acados
+    CUDA_VISIBLE_DEVICES: null
+    OMP_NUM_THREADS: null
+    MKL_NUM_THREADS: null
+    OPENBLAS_NUM_THREADS: null
+scenario:
+  rectangle_geometry:
+    length: 0.15
+    width: 0.075
+  localization_error:
+    enabled: false
+  trial_failure_criteria:
+    enabled: true
+    movement_window_sec: 4.0
+    movement_threshold: 0.03
+    max_consecutive_solver_failures: 20
+  environment: maze
+  dynamics: differential_drive
+  footprint: rectangle
+  corridor_width_m: 0.15
+  don: 0.5
+  dt_s: 0.1
+  simulation_time_s: 60.0
+  global_planner: A* + Line of Sight from nominal start
+  astar_margin_m: 0.03
+  goal_position_tolerance_l1_m: 0.02
+  plot: false
+  animation: false
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  start_perturbation:
+    enabled: true
+    position_std: 0.05
+    heading_std_deg: 5.729577951308233
+    max_sigma: 3.0
+    min_clearance: 0.01
+    max_attempts: 1000
+controllers:
+  psdf_gpu:
+    optimizer_type: psdf
+    requested_query_device: cuda
+    use_cuda_graph: true
+    solver: acados SQP-RTI
+    solver_device: cpu
+    parameters:
+      horizon: 15
+      mat_Q:
+      - - 50.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 50.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 1.0
+      mat_R:
+      - - 5.0
+        - 0.0
+      - - 0.0
+        - 0.05
+      terminal_weight: 1.0
+      tf: 1.5
+      qp_solver: PARTIAL_CONDENSING_HPIPM
+      hessian_approx: GAUSS_NEWTON
+      integrator_type: ERK
+      nlp_solver_type: SQP_RTI
+      qp_solver_iter_max: 50
+      nlp_solver_max_iter: 20
+      tol: 0.0001
+      vmin: -0.6
+      vmax: 0.6
+      omegamin: -1.0
+      omegamax: 1.0
+      d_safe: 0.0001
+      gamma_s: 0.000437
+      use_soft_constraint: false
+      slack_weight: 1.0e+16
+      detection_window_width: 4.0
+      detection_window_height: 4.0
+      detection_safety_margin: 0.05
+      detection_frequency: 10.0
+      device: cuda
+      use_cuda_graph: true
+      use_debug: false
+      reuse_acados_codegen: true
+    observed_query_devices:
+    - cuda:0
+    cuda_graph_captured_trials: 5
+  psdf_cpu:
+    optimizer_type: psdf
+    requested_query_device: cpu
+    use_cuda_graph: false
+    solver: acados SQP-RTI
+    solver_device: cpu
+    parameters:
+      horizon: 15
+      mat_Q:
+      - - 50.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 50.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 1.0
+      mat_R:
+      - - 5.0
+        - 0.0
+      - - 0.0
+        - 0.05
+      terminal_weight: 1.0
+      tf: 1.5
+      qp_solver: PARTIAL_CONDENSING_HPIPM
+      hessian_approx: GAUSS_NEWTON
+      integrator_type: ERK
+      nlp_solver_type: SQP_RTI
+      qp_solver_iter_max: 50
+      nlp_solver_max_iter: 20
+      tol: 0.0001
+      vmin: -0.6
+      vmax: 0.6
+      omegamin: -1.0
+      omegamax: 1.0
+      d_safe: 0.0001
+      gamma_s: 0.000437
+      use_soft_constraint: false
+      slack_weight: 1.0e+16
+      detection_window_width: 4.0
+      detection_window_height: 4.0
+      detection_safety_margin: 0.05
+      detection_frequency: 10.0
+      device: cpu
+      use_cuda_graph: false
+      use_debug: false
+      reuse_acados_codegen: true
+    observed_query_devices:
+    - cpu
+    cuda_graph_captured_trials: 0
+  gjk:
+    optimizer_type: gjk
+    requested_query_device: cpu
+    use_cuda_graph: false
+    solver: acados SQP-RTI
+    solver_device: cpu
+    parameters:
+      horizon: 15
+      mat_Q:
+      - - 50.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 50.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 1.0
+      mat_R:
+      - - 5.0
+        - 0.0
+      - - 0.0
+        - 0.05
+      terminal_weight: 1.0
+      tf: 1.5
+      qp_solver: PARTIAL_CONDENSING_HPIPM
+      hessian_approx: GAUSS_NEWTON
+      integrator_type: ERK
+      nlp_solver_type: SQP_RTI
+      qp_solver_iter_max: 50
+      nlp_solver_max_iter: 20
+      tol: 0.0001
+      vmin: -0.6
+      vmax: 0.6
+      omegamin: -1.0
+      omegamax: 1.0
+      d_safe: 0.0001
+      gamma_s: 0.000437
+      use_soft_constraint: false
+      slack_weight: 1.0e+16
+      detection_window_width: 4.0
+      detection_window_height: 4.0
+      detection_safety_margin: 0.05
+      detection_frequency: 10.0
+      device: cpu
+      use_cuda_graph: false
+      use_debug: false
+      reuse_acados_codegen: true
+    observed_query_devices:
+    - cpu
+    cuda_graph_captured_trials: 0
+timing:
+  clock: time.perf_counter
+  unit: ms
+  scope: generate_control_input, including obstacle update, setup, solve and first
+    input
+  excludes: global/local planning, diagnostics, plant integration and result writes
+  first_call: recorded separately per trial, including lazy initialization and GPU
+    graph capture
+  summary: pooled successful control steps after the first call from completed trials
+start_poses.csv: 648cec1622b497bb6a200bfb7c07aca9cbe345d21230bee5f836be5c317f7d65
+reference_path.csv: b90ed9b93344ccc69aeaceea23b4d553407c263d088f62e3016001fe057955d0
+verification:
+  interrupted: false
+  seed_coverage_complete: true
+  shared_inputs_verified: true
+  distance_backends_verified: true
+  psdf_and_gjk_ocp_parameters_match: true
+  by_method:
+  - method: psdf_gpu
+    expected_trials: 5
+    recorded_trials: 5
+    completed_trials: 5
+    missing_seeds: 0
+    duplicate_seeds: 0
+    success: 5
+    failure: 0
+    timeout: 0
+    error: 0
+    interrupted: 0
+    success_rate: 1.0
+    tracking_rmse_mean_m: 0.010294647124911927
+    rmse_trials: 5
+    minimum_clearance_m: 0.0
+    clearance_trials: 5
+    timed_successful_steps: 761
+    trials_with_timing: 5
+    computation_mean_ms: 11.633887226011721
+    computation_p95_ms: 17.044997999619227
+    pose_path_verified_trials: 5
+    pose_path_mismatches: 0
+    backend_verified_trials: 5
+    backend_mismatches: 0
+  - method: psdf_cpu
+    expected_trials: 5
+    recorded_trials: 5
+    completed_trials: 5
+    missing_seeds: 0
+    duplicate_seeds: 0
+    success: 5
+    failure: 0
+    timeout: 0
+    error: 0
+    interrupted: 0
+    success_rate: 1.0
+    tracking_rmse_mean_m: 0.01029469447419424
+    rmse_trials: 5
+    minimum_clearance_m: 0.0
+    clearance_trials: 5
+    timed_successful_steps: 761
+    trials_with_timing: 5
+    computation_mean_ms: 42.31927241262658
+    computation_p95_ms: 53.07643200012535
+    pose_path_verified_trials: 5
+    pose_path_mismatches: 0
+    backend_verified_trials: 5
+    backend_mismatches: 0
+  - method: gjk
+    expected_trials: 5
+    recorded_trials: 5
+    completed_trials: 5
+    missing_seeds: 0
+    duplicate_seeds: 0
+    success: 5
+    failure: 0
+    timeout: 0
+    error: 0
+    interrupted: 0
+    success_rate: 1.0
+    tracking_rmse_mean_m: 0.010294694152153457
+    rmse_trials: 5
+    minimum_clearance_m: 0.0
+    clearance_trials: 5
+    timed_successful_steps: 761
+    trials_with_timing: 5
+    computation_mean_ms: 12.161303555856819
+    computation_p95_ms: 13.625696999952197
+    pose_path_verified_trials: 5
+    pose_path_mismatches: 0
+    backend_verified_trials: 5
+    backend_mismatches: 0

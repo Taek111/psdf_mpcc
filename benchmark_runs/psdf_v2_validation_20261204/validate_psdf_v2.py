@@ -14,8 +14,13 @@ import torch
 RUN_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(RUN_DIR.parents[1]))
 
-from models.psdf import PSDF as LegacyPSDF
-from models.psdf_v2 import PSDF as AnalyticPSDF, _tie_weights
+from benchmark_runs.rectangle_analysis_20261105_current_sf.rectangle_don_100_20261105_current_sf.source_snapshot.models.psdf import (
+    PSDF as LegacyPSDF,
+)
+from benchmark_runs.exact_psdf_20261206.previous_analytic_psdf import (
+    PSDF as AnalyticPSDF,
+    _tie_weights,
+)
 
 
 def rectangle(left, right, bottom, top):

@@ -1,28 +1,27 @@
+from __future__ import annotations
+
 import torch
 import torch.nn as nn
 from models.psdf import PSDF
-from models.psdf_v2 import PSDF as PSDFV2
 
 
-class psdfWrapper(nn.Module):
-    """
-    psdf Wrapper:
-    - 최대 K_max 개 edge cluster를 buffer에 보관
-    - 각 cluster당 최대 E_max 개 edge 지원 (padding 사용)
-    - 매 제어 주기마다 필요한 ROI edge clusters만 복사
-    - forward(pose) → signed distance (B, 1)
-    """
+class PSDFWrapper(nn.Module):
+    """Evaluate exact PSDF values and pose gradients with optional CUDA Graph replay."""
 
-    _model_type = PSDF
-
-    def __init__(self, verts,                   # (m, 2)   로봇 폴리곤
-                 K_max: int,                    # cluster 최대치
-                 E_max: int,                    # cluster당 edge 최대치 (padding 크기)
-                 device: str = "cpu"):          # "cpu" or "cuda"
+    def __init__(
+        self,
+        verts: torch.Tensor,
+        K_max: int,
+        E_max: int,
+        device: str | torch.device = "cpu",
+        *,
+        use_cuda_graph: bool = False,
+        graph_batch_size: int | None = None,
+    ):
         super().__init__()
-        self.device = torch.device(device)
-        self.psdf = self._model_type(verts).to(self.device)
-        
+        self.psdf = PSDF(verts).to(device)
+        self.device = self.psdf.V.device
+
         self.K_max = K_max
         self.E_max = E_max
 
@@ -32,6 +31,19 @@ class psdfWrapper(nn.Module):
         self.register_buffer("mask", torch.zeros(K_max, E_max, dtype=torch.bool, device=self.device))
         
         self.active_clusters: int = 0           # 현재 ROI cluster 수
+        if use_cuda_graph and (
+            self.device.type != "cuda" or graph_batch_size is None or graph_batch_size <= 0
+        ):
+            raise ValueError("CUDA Graph requires a CUDA device and a positive batch size")
+        self.register_buffer(
+            "_cluster_mask",
+            torch.zeros(K_max, dtype=torch.bool, device=self.device) if use_cuda_graph else None,
+            persistent=False,
+        )
+        self._graph_batch_size = graph_batch_size if use_cuda_graph else None
+        self._graph = None
+        self._static_poses = None
+        self._graph_output = None
 
     @torch.no_grad()
     def update_edge_clusters(self, clusters_A, clusters_B, clusters_mask=None):
@@ -78,10 +90,14 @@ class psdfWrapper(nn.Module):
             if clusters_mask is not None:
                 self.mask[:K_roi, :E_roi].copy_(clusters_mask.to(self.device))
             else:
-                # Auto-generate mask based on non-zero edges
-                edge_valid = (clusters_A.abs().sum(dim=-1) > 1e-6) | (clusters_B.abs().sum(dim=-1) > 1e-6)
+                # Only all-zero endpoint pairs represent implicit padding.
+                edge_valid = ((clusters_A != 0) | (clusters_B != 0)).any(dim=-1)
                 self.mask[:K_roi, :E_roi].copy_(edge_valid.to(self.device))
             self.active_clusters = K_roi
+
+        if self._cluster_mask is not None:
+            self._cluster_mask.zero_()
+            self._cluster_mask[:self.active_clusters] = True
 
     def _normalize_pose(self, pose: torch.Tensor) -> torch.Tensor:
         pose_t = pose.to(self.device)
@@ -96,13 +112,6 @@ class psdfWrapper(nn.Module):
     def _active_edges(self) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         active = self.active_clusters
         return self.A[:active], self.B[:active], self.mask[:active]
-
-    def forward(self, pose: torch.Tensor) -> torch.Tensor:
-        """Return signed distances with shape (B, 1) for L4CasADi."""
-        pose_t = self._normalize_pose(pose)
-        if self.active_clusters == 0:
-            return pose_t.new_full((pose_t.shape[0], 1), 1000.0)
-        return self.psdf(*self._active_edges(), pose_t).unsqueeze(1)
 
     def add_rectangle_obstacle(self, left, right, down, up):
         """
@@ -153,45 +162,6 @@ class psdfWrapper(nn.Module):
             info[f'cluster_{k}_edges'] = active_edges_k
             
         return info
-
-
-class PSDFV2Wrapper(psdfWrapper):
-    """Return signed distances and pose gradients with optional CUDA Graph replay."""
-
-    _model_type = PSDFV2
-
-    def __init__(
-        self,
-        verts: torch.Tensor,
-        K_max: int,
-        E_max: int,
-        device: str | torch.device = "cpu",
-        *,
-        use_cuda_graph: bool = False,
-        graph_batch_size: int | None = None,
-    ):
-        super().__init__(verts, K_max, E_max, device)
-        self.device = self.A.device
-        if use_cuda_graph and (
-            self.device.type != "cuda" or graph_batch_size is None or graph_batch_size <= 0
-        ):
-            raise ValueError("CUDA Graph requires a CUDA device and a positive batch size")
-        self.register_buffer(
-            "_cluster_mask",
-            torch.zeros(K_max, dtype=torch.bool, device=self.device) if use_cuda_graph else None,
-            persistent=False,
-        )
-        self._graph_batch_size = graph_batch_size if use_cuda_graph else None
-        self._graph = None
-        self._static_poses = None
-        self._graph_output = None
-
-    @torch.no_grad()
-    def update_edge_clusters(self, clusters_A, clusters_B, clusters_mask=None):
-        super().update_edge_clusters(clusters_A, clusters_B, clusters_mask)
-        if self._cluster_mask is not None:
-            self._cluster_mask.zero_()
-            self._cluster_mask[:self.active_clusters] = True
 
     @torch.no_grad()
     def forward(self, pose: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:

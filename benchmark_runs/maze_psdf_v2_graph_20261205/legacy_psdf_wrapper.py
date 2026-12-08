@@ -1,6 +1,8 @@
 import torch
 import torch.nn as nn
-from models.psdf import PSDF
+from benchmark_runs.rectangle_analysis_20261105_current_sf.rectangle_don_100_20261105_current_sf.source_snapshot.models import (
+    psdf as legacy_psdf,
+)
 
 
 class psdfWrapper(nn.Module):
@@ -18,7 +20,7 @@ class psdfWrapper(nn.Module):
                  device: str = "cpu"):          # "cpu" or "cuda"
         super().__init__()
         self.device = torch.device(device)
-        self.psdf = PSDF(verts).to(self.device)
+        self.psdf = legacy_psdf.PSDF(verts).to(self.device)
         
         self.K_max = K_max
         self.E_max = E_max
